@@ -28,7 +28,20 @@ def get_shap_explainer(model, X_background: pd.DataFrame):
 
     # Check model type
     if isinstance(model, (XGBClassifier, RandomForestClassifier)):
-        return shap.TreeExplainer(model)
+        try:
+            return shap.TreeExplainer(model)
+        except Exception:
+            if hasattr(model, "get_booster"):
+                try:
+                    return shap.TreeExplainer(model.get_booster())
+                except Exception:
+                    pass
+            predict_fn = (
+                (lambda x: model.predict_proba(x))
+                if hasattr(model, "predict_proba")
+                else (lambda x: model.predict(x))
+            )
+            return shap.KernelExplainer(predict_fn, X_bg_sampled)
     elif isinstance(model, LogisticRegression):
         return shap.LinearExplainer(model, X_bg_sampled)
     elif HAS_TENSORFLOW and Sequential is not None and isinstance(model, Sequential):
@@ -40,7 +53,9 @@ def get_shap_explainer(model, X_background: pd.DataFrame):
         # Generic fallback
         # Use predict_proba for classification models
         predict_fn = (
-            model.predict_proba if hasattr(model, "predict_proba") else model.predict
+            (lambda x: model.predict_proba(x))
+            if hasattr(model, "predict_proba")
+            else (lambda x: model.predict(x))
         )
         return shap.KernelExplainer(predict_fn, X_bg_sampled)
 
