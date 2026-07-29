@@ -121,6 +121,7 @@ When the FastAPI server starts, its lifecycle manager (`lifespan`) initializes a
 │   ├── Dockerfile.api         # FastAPI container
 │   ├── Dockerfile.dashboard   # Streamlit container
 │   └── Dockerfile.mlflow      # MLflow server container
+├── docs/                      # Comprehensive documentation hub (Architecture, API, Pipeline, Models, Deployment)
 ├── models/                    # Serialized local preprocessor models
 ├── scripts/                   # Model training and orchestration pipelines
 │   ├── promote_champion.py    # Script to register and promote the champion in MLflow
