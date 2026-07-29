@@ -1,11 +1,12 @@
-import optuna
 import numpy as np
-from sklearn.model_selection import StratifiedKFold
+import optuna
 from sklearn.metrics import average_precision_score
+from sklearn.model_selection import StratifiedKFold
+
 from src.models.classical import (
     get_logistic_regression,
-    get_svm,
     get_random_forest,
+    get_svm,
     get_xgboost,
 )
 
@@ -20,11 +21,9 @@ def tune_model(
     n_trials: int = 100,
     timeout: int = 1800,
 ):
-    """
-    Tunes hyperparameters for the specified model family using Optuna.
+    """Tunes hyperparameters for the specified model family using Optuna.
     Optimizes for PR-AUC (Average Precision) using 5-fold Stratified Cross-Validation.
     """
-    print(f"Starting hyperparameter tuning for {model_name} (trials={n_trials})...")
 
     def objective(trial):
         if model_name == "logistic_regression":
@@ -68,7 +67,8 @@ def tune_model(
                 return get_xgboost(params, scale_pos_weight=scale_pos_weight)
 
         else:
-            raise ValueError(f"Unknown model name for tuning: {model_name}")
+            msg = f"Unknown model name for tuning: {model_name}"
+            raise ValueError(msg)
 
         cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
         pr_aucs = []
@@ -98,5 +98,4 @@ def tune_model(
     )
     study.optimize(objective, n_trials=n_trials, timeout=timeout)
 
-    print(f"Tuning complete. Best Average Precision (PR-AUC): {study.best_value:.4f}")
     return study.best_params

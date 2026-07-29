@@ -1,11 +1,11 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+
 from src.utils.config import PARAMS
 
 
 def split_data(df: pd.DataFrame, target_col: str = "readmitted"):
-    """
-    Splits the dataframe into stratified train, validation, and test sets.
+    """Splits the dataframe into stratified train, validation, and test sets.
     Ratios: 70% Train, 15% Validation, 15% Test.
     """
     test_size = PARAMS["data"]["test_size"]
@@ -32,10 +32,5 @@ def split_data(df: pd.DataFrame, target_col: str = "readmitted"):
         else None,
         random_state=random_state,
     )
-
-    print("Dataset split complete:")
-    print(f"  Train: {df_train.shape[0]} rows ({df_train.shape[0] / df.shape[0]:.1%})")
-    print(f"  Val:   {df_val.shape[0]} rows ({df_val.shape[0] / df.shape[0]:.1%})")
-    print(f"  Test:  {df_test.shape[0]} rows ({df_test.shape[0] / df.shape[0]:.1%})")
 
     return df_train, df_val, df_test

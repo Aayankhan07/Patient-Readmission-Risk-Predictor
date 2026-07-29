@@ -1,11 +1,12 @@
 import tensorflow as tf
+from tensorflow.keras.layers import BatchNormalization, Dense, Dropout, Input
 from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dense, Dropout, BatchNormalization, Input
 from tensorflow.keras.optimizers import Adam
+
 from src.utils.config import PARAMS
 
 
-def build_ann_model(input_dim: int, learning_rate: float = None) -> Sequential:
+def build_ann_model(input_dim: int, learning_rate: float | None = None) -> Sequential:
     """Builds and compiles the Keras ANN for Readmission Risk Prediction."""
     cfg = PARAMS["ann"]
     arch = cfg["architecture"]
@@ -22,7 +23,7 @@ def build_ann_model(input_dim: int, learning_rate: float = None) -> Sequential:
             Dense(arch["dense2"], activation="relu"),
             Dropout(arch["dropout2"]),
             Dense(1, activation="sigmoid"),
-        ]
+        ],
     )
 
     model.compile(

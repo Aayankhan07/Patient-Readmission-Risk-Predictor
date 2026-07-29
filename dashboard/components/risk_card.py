@@ -5,13 +5,12 @@ def get_tier_color(tier: str) -> str:
     """Returns the design system color hex for a given risk tier."""
     if tier == "low":
         return "#2A9D8F"  # teal-600
-    elif tier == "medium":
+    if tier == "medium":
         return "#D4A24E"  # gold-500
-    else:
-        return "#E76F51"  # amber-600
+    return "#E76F51"  # amber-600
 
 
-def render_risk_card(score: float, tier: str, inference_ms: float):
+def render_risk_card(score: float, tier: str, inference_ms: float) -> None:
     """Renders a flat, hairline-bordered clinical risk card with left highlight."""
     color = get_tier_color(tier)
     percent = score * 100
@@ -60,18 +59,18 @@ def render_risk_card(score: float, tier: str, inference_ms: float):
     st.markdown(card_html, unsafe_allow_html=True)
 
 
-def render_gauge_chart(score: float, tier: str):
+def render_gauge_chart(score: float, tier: str) -> None:
     """Renders a calibrated horizontal risk dial modeled on clinical instrument scales."""
     color = get_tier_color(tier)
     percent = score * 100
 
     dial_html = f"""
     <div style="
-        font-family: 'IBM Plex Sans', sans-serif; 
-        background: #FFFFFF; 
-        border: 1px solid #DDDAD3; 
-        border-radius: 4px; 
-        padding: 24px; 
+        font-family: 'IBM Plex Sans', sans-serif;
+        background: #FFFFFF;
+        border: 1px solid #DDDAD3;
+        border-radius: 4px;
+        padding: 24px;
         margin-bottom: 25px;
     ">
         <h4 style="color: #6B6B6E; margin: 0 0 15px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500;">Risk Classification Scale</h4>

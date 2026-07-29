@@ -2,37 +2,37 @@ import os
 
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
 import argparse
-import joblib
-import pandas as pd
-import numpy as np
 
+import joblib
 import mlflow
 import mlflow.sklearn
 import mlflow.tensorflow
+import numpy as np
+import pandas as pd
 
 from src.data.loader import load_raw_data
 from src.data.preprocessor import (
-    preprocess_raw_dataset,
     ReadmissionPreprocessor,
     apply_smote,
+    preprocess_raw_dataset,
 )
 from src.data.splitter import split_data
-from src.utils.config import PARAMS, PREPROCESSOR_PATH, MODEL_DIR
-from src.models.classical import (
-    get_logistic_regression,
-    get_svm,
-    get_random_forest,
-    get_xgboost,
-)
-from src.models.ann import build_ann_model
-from src.models.tuner import tune_model
-from src.models.registry import promote_champion_model
 from src.evaluation.metrics import (
     compute_metrics,
     save_confusion_matrix_plot,
-    save_roc_curve_plot,
     save_pr_curve_plot,
+    save_roc_curve_plot,
 )
+from src.models.ann import build_ann_model
+from src.models.classical import (
+    get_logistic_regression,
+    get_random_forest,
+    get_svm,
+    get_xgboost,
+)
+from src.models.registry import promote_champion_model
+from src.models.tuner import tune_model
+from src.utils.config import MODEL_DIR, PARAMS, PREPROCESSOR_PATH
 
 # Set up MLflow tracking URI (default to local mlruns if not in environment)
 tracking_uri = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
@@ -42,19 +42,22 @@ if tracking_uri.startswith("http"):
     try:
         requests.get(tracking_uri, timeout=2.0)
         mlflow.set_tracking_uri(tracking_uri)
-        print(f"Connected to MLflow tracking server at {tracking_uri}")
     except Exception:
-        print(
-            f"WARNING: MLflow tracking server at {tracking_uri} is unreachable. Falling back to local './mlruns' directory."
-        )
         mlflow.set_tracking_uri("mlruns")
 else:
     mlflow.set_tracking_uri(tracking_uri)
 
 
 def train_classical_models(
-    X_train, y_train, X_val, y_val, X_test, y_test, do_tune, trials
-):
+    X_train,
+    y_train,
+    X_val,
+    y_val,
+    X_test,
+    y_test,
+    do_tune,
+    trials,
+) -> None:
     """Trains and logs the classical models to MLflow."""
     mlflow.set_experiment("classical_ml")
     models_to_train = [
@@ -65,17 +68,17 @@ def train_classical_models(
     ]  # omitting SVM by default for speed, but can be added
 
     for model_name in models_to_train:
-        print(f"\n==================== Training {model_name} ====================")
-
         # 1. Hyperparameter Tuning (Optional)
         params = {}
         if do_tune and model_name != "stacking_classifier":
             params = tune_model(
-                model_name, X_train.values, y_train.values, n_trials=trials
+                model_name,
+                X_train.values,
+                y_train.values,
+                n_trials=trials,
             )
-            print(f"Tuned params for {model_name}: {params}")
         else:
-            print("Using default parameters or skipping tuning for ensembling models")
+            pass
 
         # 2. Get Model Instance
         if model_name == "logistic_regression":
@@ -104,15 +107,13 @@ def train_classical_models(
         val_metrics = compute_metrics(y_val, y_prob_val)
         test_metrics = compute_metrics(y_test, y_prob_test)
 
-        print(f"Validation metrics: {val_metrics}")
-        print(f"Test metrics: {test_metrics}")
-
         # 5. Log to MLflow
         with mlflow.start_run(run_name=model_name):
             # Set tags
             mlflow.set_tag("model_type", model_name)
             mlflow.set_tag(
-                "framework", "scikit-learn" if model_name != "xgboost" else "xgboost"
+                "framework",
+                "scikit-learn" if model_name != "xgboost" else "xgboost",
             )
 
             # Log params
@@ -148,16 +149,14 @@ def train_classical_models(
 
             # Log Model
             mlflow.sklearn.log_model(model, "model", serialization_format="cloudpickle")
-            print(f"Successfully logged {model_name} to MLflow.")
 
 
-def train_ann_model(X_train, y_train, X_val, y_val, X_test, y_test):
+def train_ann_model(X_train, y_train, X_val, y_val, X_test, y_test) -> None:
     """Trains and logs the Keras ANN model to MLflow."""
     import tensorflow as tf
 
     mlflow.set_experiment("deep_learning")
 
-    print("\n==================== Training Keras ANN ====================")
     input_dim = X_train.shape[1]
 
     # 1. Build and Compile Model
@@ -179,7 +178,9 @@ def train_ann_model(X_train, y_train, X_val, y_val, X_test, y_test):
             patience=cfg["patience_lr_plateau"],
         ),
         tf.keras.callbacks.ModelCheckpoint(
-            filepath=best_weights_path, monitor="val_loss", save_best_only=True
+            filepath=best_weights_path,
+            monitor="val_loss",
+            save_best_only=True,
         ),
     ]
 
@@ -193,7 +194,7 @@ def train_ann_model(X_train, y_train, X_val, y_val, X_test, y_test):
         mlflow.log_params(PARAMS["ann"]["training"])
 
         class MLflowKerasLogger(tf.keras.callbacks.Callback):
-            def on_epoch_end(self, epoch, logs=None):
+            def on_epoch_end(self, epoch, logs=None) -> None:
                 if logs:
                     for k, v in logs.items():
                         mlflow.log_metric(k, float(v), step=epoch)
@@ -220,9 +221,6 @@ def train_ann_model(X_train, y_train, X_val, y_val, X_test, y_test):
 
         val_metrics = compute_metrics(y_val, y_prob_val)
         test_metrics = compute_metrics(y_test, y_prob_test)
-
-        print(f"Validation metrics: {val_metrics}")
-        print(f"Test metrics: {test_metrics}")
 
         # Log metrics (we care most about test metrics for final comparison)
         for k, v in test_metrics.items():
@@ -252,12 +250,11 @@ def train_ann_model(X_train, y_train, X_val, y_val, X_test, y_test):
 
         # Log Model
         mlflow.tensorflow.log_model(model, "model")
-        print("Successfully logged Keras ANN model to MLflow.")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Master training script for PRRP models."
+        description="Master training script for PRRP models.",
     )
     parser.add_argument(
         "--model-type",
@@ -289,7 +286,6 @@ def main():
         and os.path.exists(val_path)
         and os.path.exists(test_path)
     ):
-        print(f"Loading preprocessed datasets from {processed_dir}...")
         df_train = pd.read_csv(train_path)
         df_val = pd.read_csv(val_path)
         df_test = pd.read_csv(test_path)
@@ -304,9 +300,9 @@ def main():
         if os.path.exists(PREPROCESSOR_PATH):
             preprocessor = joblib.load(PREPROCESSOR_PATH)
         else:
-            raise FileNotFoundError(f"Preprocessor pkl missing at {PREPROCESSOR_PATH}")
+            msg = f"Preprocessor pkl missing at {PREPROCESSOR_PATH}"
+            raise FileNotFoundError(msg)
     else:
-        print("Preprocessed datasets not found. Running full preprocessing pipeline...")
         # 1. Load Raw Dataset
         df = load_raw_data()
 
@@ -335,7 +331,6 @@ def main():
         # Save the preprocessor to models/preprocessor.pkl
         os.makedirs(os.path.dirname(PREPROCESSOR_PATH), exist_ok=True)
         joblib.dump(preprocessor, PREPROCESSOR_PATH)
-        print(f"Saved fitted preprocessor to {PREPROCESSOR_PATH}")
 
         # 5. Apply SMOTE to training set only
         X_train_res, y_train_res = apply_smote(X_train_scaled, y_train)
@@ -344,13 +339,15 @@ def main():
         X_train_res = pd.DataFrame(X_train_res, columns=preprocessor.feature_columns_)
         X_val_scaled = pd.DataFrame(X_val_scaled, columns=preprocessor.feature_columns_)
         X_test_scaled = pd.DataFrame(
-            X_test_scaled, columns=preprocessor.feature_columns_
+            X_test_scaled,
+            columns=preprocessor.feature_columns_,
         )
 
         # Save processed splits locally for DVC or reference
         os.makedirs(processed_dir, exist_ok=True)
         X_train_res.assign(readmitted=y_train_res.values).to_csv(
-            train_path, index=False
+            train_path,
+            index=False,
         )
         X_val_scaled.assign(readmitted=y_val.values).to_csv(val_path, index=False)
         X_test_scaled.assign(readmitted=y_test.values).to_csv(test_path, index=False)
@@ -370,17 +367,20 @@ def main():
 
     if args.model_type in ["ann", "all"]:
         train_ann_model(
-            X_train_res, y_train_res, X_val_scaled, y_val, X_test_scaled, y_test
+            X_train_res,
+            y_train_res,
+            X_val_scaled,
+            y_val,
+            X_test_scaled,
+            y_test,
         )
 
     # 7. Promote Champion Model
     result = promote_champion_model()
     if result:
-        print(
-            f"\nTraining pipeline completed successfully! Champion model promoted: {result}"
-        )
+        pass
     else:
-        print("\nTraining pipeline completed but no champion model was promoted.")
+        pass
 
 
 if __name__ == "__main__":

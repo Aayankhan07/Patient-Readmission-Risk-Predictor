@@ -1,12 +1,13 @@
 import os
-import pandas as pd
+
 import numpy as np
+import pandas as pd
+
 from src.utils.config import RAW_DATA_PATH
 
 
 def generate_synthetic_data(path: str, num_samples: int = 2000):
     """Generates synthetic data matching the Kaggle diabetic dataset schema."""
-    print(f"Generating {num_samples} rows of synthetic diabetic dataset...")
     np.random.seed(42)
 
     data = {
@@ -47,7 +48,9 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
         "admission_source_id": np.random.randint(1, 20, size=num_samples),
         "time_in_hospital": np.random.randint(1, 15, size=num_samples),
         "payer_code": np.random.choice(
-            ["?", "MC", "MD", "HM", "UN"], size=num_samples, p=[0.4, 0.3, 0.1, 0.1, 0.1]
+            ["?", "MC", "MD", "HM", "UN"],
+            size=num_samples,
+            p=[0.4, 0.3, 0.1, 0.1, 0.1],
         ),
         "medical_specialty": np.random.choice(
             [
@@ -67,13 +70,16 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
         "number_emergency": np.random.randint(0, 10, size=num_samples),
         "number_inpatient": np.random.randint(0, 10, size=num_samples),
         "diag_1": np.random.choice(
-            ["250.xx", "428", "276", "414", "786"], size=num_samples
+            ["250.xx", "428", "276", "414", "786"],
+            size=num_samples,
         ),
         "diag_2": np.random.choice(
-            ["250.xx", "428", "276", "414", "786"], size=num_samples
+            ["250.xx", "428", "276", "414", "786"],
+            size=num_samples,
         ),
         "diag_3": np.random.choice(
-            ["250.xx", "428", "276", "414", "786"], size=num_samples
+            ["250.xx", "428", "276", "414", "786"],
+            size=num_samples,
         ),
         "number_diagnoses": np.random.randint(3, 10, size=num_samples),
         "max_glu_serum": np.random.choice(
@@ -82,10 +88,14 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
             p=[0.94, 0.03, 0.015, 0.015],
         ),
         "A1Cresult": np.random.choice(
-            ["None", "Normal", ">7", ">8"], size=num_samples, p=[0.82, 0.05, 0.05, 0.08]
+            ["None", "Normal", ">7", ">8"],
+            size=num_samples,
+            p=[0.82, 0.05, 0.05, 0.08],
         ),
         "metformin": np.random.choice(
-            ["No", "Steady", "Up", "Down"], size=num_samples, p=[0.8, 0.18, 0.01, 0.01]
+            ["No", "Steady", "Up", "Down"],
+            size=num_samples,
+            p=[0.8, 0.18, 0.01, 0.01],
         ),
         "repaglinide": np.random.choice(
             ["No", "Steady", "Up", "Down"],
@@ -98,7 +108,9 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
             p=[0.99, 0.008, 0.001, 0.001],
         ),
         "chlorpropamide": np.random.choice(
-            ["No", "Steady", "Up", "Down"], size=num_samples, p=[0.999, 0.001, 0.0, 0.0]
+            ["No", "Steady", "Up", "Down"],
+            size=num_samples,
+            p=[0.999, 0.001, 0.0, 0.0],
         ),
         "glimepiride": np.random.choice(
             ["No", "Steady", "Up", "Down"],
@@ -106,16 +118,24 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
             p=[0.95, 0.04, 0.005, 0.005],
         ),
         "acetohexamide": np.random.choice(
-            ["No", "Steady"], size=num_samples, p=[0.9999, 0.0001]
+            ["No", "Steady"],
+            size=num_samples,
+            p=[0.9999, 0.0001],
         ),
         "glipizide": np.random.choice(
-            ["No", "Steady", "Up", "Down"], size=num_samples, p=[0.88, 0.10, 0.01, 0.01]
+            ["No", "Steady", "Up", "Down"],
+            size=num_samples,
+            p=[0.88, 0.10, 0.01, 0.01],
         ),
         "glyburide": np.random.choice(
-            ["No", "Steady", "Up", "Down"], size=num_samples, p=[0.89, 0.09, 0.01, 0.01]
+            ["No", "Steady", "Up", "Down"],
+            size=num_samples,
+            p=[0.89, 0.09, 0.01, 0.01],
         ),
         "tolbutamide": np.random.choice(
-            ["No", "Steady"], size=num_samples, p=[0.999, 0.001]
+            ["No", "Steady"],
+            size=num_samples,
+            p=[0.999, 0.001],
         ),
         "pioglitazone": np.random.choice(
             ["No", "Steady", "Up", "Down"],
@@ -138,15 +158,21 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
             p=[0.999, 0.0008, 0.0001, 0.0001],
         ),
         "troglitazone": np.random.choice(
-            ["No", "Steady"], size=num_samples, p=[0.9999, 0.0001]
+            ["No", "Steady"],
+            size=num_samples,
+            p=[0.9999, 0.0001],
         ),
         "tolazamide": np.random.choice(
-            ["No", "Steady", "Up"], size=num_samples, p=[0.999, 0.0009, 0.0001]
+            ["No", "Steady", "Up"],
+            size=num_samples,
+            p=[0.999, 0.0009, 0.0001],
         ),
         "examide": np.random.choice(["No"], size=num_samples),
         "citoglipton": np.random.choice(["No"], size=num_samples),
         "insulin": np.random.choice(
-            ["No", "Steady", "Up", "Down"], size=num_samples, p=[0.48, 0.30, 0.11, 0.11]
+            ["No", "Steady", "Up", "Down"],
+            size=num_samples,
+            p=[0.48, 0.30, 0.11, 0.11],
         ),
         "glyburide-metformin": np.random.choice(
             ["No", "Steady", "Up", "Down"],
@@ -154,40 +180,47 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
             p=[0.99, 0.009, 0.0005, 0.0005],
         ),
         "glipizide-metformin": np.random.choice(
-            ["No", "Steady"], size=num_samples, p=[0.9999, 0.0001]
+            ["No", "Steady"],
+            size=num_samples,
+            p=[0.9999, 0.0001],
         ),
         "glimepiride-pioglitazone": np.random.choice(
-            ["No", "Steady"], size=num_samples, p=[0.9999, 0.0001]
+            ["No", "Steady"],
+            size=num_samples,
+            p=[0.9999, 0.0001],
         ),
         "metformin-rosiglitazone": np.random.choice(
-            ["No", "Steady"], size=num_samples, p=[0.9999, 0.0001]
+            ["No", "Steady"],
+            size=num_samples,
+            p=[0.9999, 0.0001],
         ),
         "metformin-pioglitazone": np.random.choice(
-            ["No", "Steady"], size=num_samples, p=[0.9999, 0.0001]
+            ["No", "Steady"],
+            size=num_samples,
+            p=[0.9999, 0.0001],
         ),
         "change": np.random.choice(["No", "Ch"], size=num_samples, p=[0.54, 0.46]),
         "diabetesMed": np.random.choice(
-            ["No", "Yes"], size=num_samples, p=[0.23, 0.77]
+            ["No", "Yes"],
+            size=num_samples,
+            p=[0.23, 0.77],
         ),
         "readmitted": np.random.choice(
-            ["NO", ">30", "<30"], size=num_samples, p=[0.54, 0.35, 0.11]
+            ["NO", ">30", "<30"],
+            size=num_samples,
+            p=[0.54, 0.35, 0.11],
         ),
     }
 
     df = pd.DataFrame(data)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     df.to_csv(path, index=False)
-    print(f"Synthetic dataset saved to {path}.")
     return df
 
 
 def load_raw_data() -> pd.DataFrame:
     """Loads raw diabetic dataset, generating synthetic data if raw file is missing."""
     if not os.path.exists(RAW_DATA_PATH):
-        print(
-            f"Raw data file not found at {RAW_DATA_PATH}. Fallback to generating synthetic data."
-        )
         return generate_synthetic_data(RAW_DATA_PATH)
 
-    print(f"Loading raw data from {RAW_DATA_PATH}...")
     return pd.read_csv(RAW_DATA_PATH)

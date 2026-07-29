@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from typing import Dict, List
 
 
 class PredictionResponse(BaseModel):
@@ -12,8 +11,8 @@ class PredictionResponse(BaseModel):
 
 class ExplainResponse(BaseModel):
     patient_id: str
-    shap_values: Dict[str, float]
-    top_risk_factors: List[str]
+    shap_values: dict[str, float]
+    top_risk_factors: list[str]
     base_value: float
     lime_html: str
 
@@ -29,4 +28,4 @@ class ModelInfo(BaseModel):
 
 
 class ModelsResponse(BaseModel):
-    models: List[ModelInfo]
+    models: list[ModelInfo]

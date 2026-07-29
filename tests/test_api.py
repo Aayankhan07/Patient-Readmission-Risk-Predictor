@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+
 from api.main import app
 
 
@@ -9,7 +10,7 @@ def client():
         yield c
 
 
-def test_health_endpoint(client):
+def test_health_endpoint(client) -> None:
     response = client.get("/health")
     assert response.status_code == 200
     data = response.json()
@@ -17,7 +18,7 @@ def test_health_endpoint(client):
     assert "version" in data
 
 
-def test_models_endpoint(client):
+def test_models_endpoint(client) -> None:
     response = client.get("/models")
     assert response.status_code == 200
     data = response.json()
@@ -25,7 +26,7 @@ def test_models_endpoint(client):
     assert isinstance(data["models"], list)
 
 
-def test_predict_and_explain_endpoints(client):
+def test_predict_and_explain_endpoints(client) -> None:
     # 1. Test Predict
     patient_payload = {
         "age": "[60-70)",
@@ -62,9 +63,8 @@ def test_predict_and_explain_endpoints(client):
     assert isinstance(explain_data["lime_html"], str)
 
 
-def test_in_memory_fallback_caching(client):
-    """
-    Explicitly overrides use_redis to False to verify that predictions,
+def test_in_memory_fallback_caching(client) -> None:
+    """Explicitly overrides use_redis to False to verify that predictions,
     status checking, and explanation queries work correctly via the in-memory store.
     """
     from api.model_loader import model_state

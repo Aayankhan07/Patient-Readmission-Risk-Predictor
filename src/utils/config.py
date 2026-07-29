@@ -1,4 +1,5 @@
 import os
+
 import yaml
 
 # Base directory setup
@@ -8,8 +9,9 @@ PARAMS_PATH = os.path.join(BASE_DIR, "params.yaml")
 
 def load_params():
     if not os.path.exists(PARAMS_PATH):
-        raise FileNotFoundError(f"Configuration file not found at {PARAMS_PATH}")
-    with open(PARAMS_PATH, "r") as f:
+        msg = f"Configuration file not found at {PARAMS_PATH}"
+        raise FileNotFoundError(msg)
+    with open(PARAMS_PATH) as f:
         return yaml.safe_load(f)
 
 

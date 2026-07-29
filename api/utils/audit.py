@@ -1,12 +1,12 @@
+import hashlib
 import os
 import sqlite3
-import hashlib
 from datetime import datetime
 
 AUDIT_DB_PATH = os.environ.get("AUDIT_DB_PATH", "data/audit_logs.db")
 
 
-def init_audit_db():
+def init_audit_db() -> None:
     """Initializes the SQLite audit database and creates the logs table if it doesn't exist."""
     # Ensure parent directory exists
     os.makedirs(os.path.dirname(AUDIT_DB_PATH), exist_ok=True)
@@ -34,7 +34,7 @@ def log_prediction_audit(
     risk_tier: str,
     model_version: str,
     inference_ms: float,
-):
+) -> None:
     """Securely logs a hashed prediction transaction for compliance audit trails."""
     try:
         init_audit_db()
@@ -61,6 +61,5 @@ def log_prediction_audit(
         )
         conn.commit()
         conn.close()
-        print(f"Audit log recorded for patient hash: {patient_hash[:12]}")
-    except Exception as e:
-        print(f"WARNING: Audit logging failed: {e}")
+    except Exception:
+        pass

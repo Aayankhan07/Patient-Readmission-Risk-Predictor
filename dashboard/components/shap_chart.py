@@ -1,11 +1,10 @@
-import streamlit as st
-import plotly.graph_objects as go
 import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
 
 
-def render_patient_shap_chart(shap_values: dict, base_value: float = 0.5):
-    """
-    Renders an interactive Plotly horizontal bar chart representing
+def render_patient_shap_chart(shap_values: dict, base_value: float = 0.5) -> None:
+    """Renders an interactive Plotly horizontal bar chart representing
     feature contributions (SHAP values) to the risk score.
     """
     # Sort features by absolute contribution
@@ -34,9 +33,13 @@ def render_patient_shap_chart(shap_values: dict, base_value: float = 0.5):
             marker_color=colors,
             text=[f"{val:+.3f}" for val in values],
             textposition="outside",
-            textfont=dict(color="#1C1C1E", size=11, family="IBM Plex Sans, sans-serif"),
+            textfont={
+                "color": "#1C1C1E",
+                "size": 11,
+                "family": "IBM Plex Sans, sans-serif",
+            },
             hovertemplate="<b>Feature:</b> %{y}<br><b>SHAP Value:</b> %{x:+.4f}<extra></extra>",
-        )
+        ),
     )
 
     fig.update_layout(
@@ -50,20 +53,24 @@ def render_patient_shap_chart(shap_values: dict, base_value: float = 0.5):
         },
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(
-            title=dict(
-                text="Impact on Prediction Risk",
-                font=dict(color="#6B6B6E", family="IBM Plex Sans, sans-serif"),
-            ),
-            tickfont=dict(color="#6B6B6E", family="IBM Plex Sans, sans-serif"),
-            gridcolor="rgba(0,0,0,0.05)",
-            zerolinecolor="rgba(0,0,0,0.2)",
-        ),
-        yaxis=dict(
-            tickfont=dict(color="#1C1C1E", size=11, family="IBM Plex Sans, sans-serif"),
-            gridcolor="rgba(0,0,0,0)",
-        ),
-        margin=dict(l=150, r=40, t=50, b=40),
+        xaxis={
+            "title": {
+                "text": "Impact on Prediction Risk",
+                "font": {"color": "#6B6B6E", "family": "IBM Plex Sans, sans-serif"},
+            },
+            "tickfont": {"color": "#6B6B6E", "family": "IBM Plex Sans, sans-serif"},
+            "gridcolor": "rgba(0,0,0,0.05)",
+            "zerolinecolor": "rgba(0,0,0,0.2)",
+        },
+        yaxis={
+            "tickfont": {
+                "color": "#1C1C1E",
+                "size": 11,
+                "family": "IBM Plex Sans, sans-serif",
+            },
+            "gridcolor": "rgba(0,0,0,0)",
+        },
+        margin={"l": 150, "r": 40, "t": 50, "b": 40},
         height=350,
         showlegend=False,
     )
@@ -71,7 +78,7 @@ def render_patient_shap_chart(shap_values: dict, base_value: float = 0.5):
     st.plotly_chart(fig, use_container_width=True)
 
 
-def render_global_importance_chart():
+def render_global_importance_chart() -> None:
     """Renders a fallback global feature importance chart based on average metrics."""
     # Top features typical for Kaggle hospital readmission dataset
     importance_data = {
@@ -96,9 +103,9 @@ def render_global_importance_chart():
             x=df["Importance"],
             y=df["Feature"],
             orientation="h",
-            marker=dict(color="#0F2238"),
+            marker={"color": "#0F2238"},
             hovertemplate="<b>Feature:</b> %{y}<br><b>Relative Importance:</b> %{x:.2f}<extra></extra>",
-        )
+        ),
     )
 
     # Reverse y axis to have the most important feature at the top
@@ -115,19 +122,19 @@ def render_global_importance_chart():
         },
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(
-            title=dict(
-                text="Relative Importance Score",
-                font=dict(color="#6B6B6E", family="IBM Plex Sans, sans-serif"),
-            ),
-            tickfont=dict(color="#6B6B6E", family="IBM Plex Sans, sans-serif"),
-            gridcolor="rgba(0,0,0,0.05)",
-        ),
-        yaxis=dict(
-            tickfont=dict(color="#1C1C1E", family="IBM Plex Sans, sans-serif"),
-            gridcolor="rgba(0,0,0,0)",
-        ),
-        margin=dict(l=150, r=40, t=50, b=40),
+        xaxis={
+            "title": {
+                "text": "Relative Importance Score",
+                "font": {"color": "#6B6B6E", "family": "IBM Plex Sans, sans-serif"},
+            },
+            "tickfont": {"color": "#6B6B6E", "family": "IBM Plex Sans, sans-serif"},
+            "gridcolor": "rgba(0,0,0,0.05)",
+        },
+        yaxis={
+            "tickfont": {"color": "#1C1C1E", "family": "IBM Plex Sans, sans-serif"},
+            "gridcolor": "rgba(0,0,0,0)",
+        },
+        margin={"l": 150, "r": 40, "t": 50, "b": 40},
         height=350,
         showlegend=False,
     )

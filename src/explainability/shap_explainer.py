@@ -1,9 +1,9 @@
-import shap
-import pandas as pd
 import numpy as np
-from xgboost import XGBClassifier
+import pandas as pd
+import shap
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
+from xgboost import XGBClassifier
 
 try:
     from tensorflow.keras.models import Sequential
@@ -33,9 +33,7 @@ except Exception:
 
 
 def get_shap_explainer(model, X_background: pd.DataFrame):
-    """
-    Returns an appropriate SHAP explainer based on the model type.
-    """
+    """Returns an appropriate SHAP explainer based on the model type."""
     # Use K-Means to summarize background dataset if too large to speed up computations
     if len(X_background) > 10:
         kmeans_res = shap.kmeans(X_background, 10)
@@ -55,9 +53,9 @@ def get_shap_explainer(model, X_background: pd.DataFrame):
                 except Exception:
                     pass
             predict_fn = (
-                (lambda x: model.predict_proba(x))
+                (model.predict_proba)
                 if hasattr(model, "predict_proba")
-                else (lambda x: model.predict(x))
+                else (model.predict)
             )
             return shap.KernelExplainer(predict_fn, X_bg_sampled)
     elif isinstance(model, LogisticRegression):
@@ -71,21 +69,24 @@ def get_shap_explainer(model, X_background: pd.DataFrame):
         # Generic fallback
         # Use predict_proba for classification models
         predict_fn = (
-            (lambda x: model.predict_proba(x))
+            (model.predict_proba)
             if hasattr(model, "predict_proba")
-            else (lambda x: model.predict(x))
+            else (model.predict)
         )
         return shap.KernelExplainer(predict_fn, X_bg_sampled)
 
 
 def explain_patient_shap(
-    model, X_background: pd.DataFrame, patient_preprocessed: pd.DataFrame
+    model,
+    X_background: pd.DataFrame,
+    patient_preprocessed: pd.DataFrame,
 ):
-    """
-    Generates SHAP values for a single patient.
+    """Generates SHAP values for a single patient.
+
     Returns:
         dict: feature name -> SHAP value
-        float: base/expected value
+        float: base/expected value.
+
     """
     explainer = get_shap_explainer(model, X_background)
 
@@ -135,6 +136,8 @@ def explain_patient_shap(
 
     # Map to features
     feature_names = patient_preprocessed.columns.tolist()
-    shap_dict = {feat: float(val) for feat, val in zip(feature_names, shap_vals)}
+    shap_dict = {
+        feat: float(val) for feat, val in zip(feature_names, shap_vals, strict=False)
+    }
 
     return shap_dict, base_val

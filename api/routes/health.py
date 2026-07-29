@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 from mlflow.tracking import MlflowClient
-from api.schemas.response import ModelsResponse, ModelInfo
+
 from api.model_loader import model_state
+from api.schemas.response import ModelInfo, ModelsResponse
 
 router = APIRouter()
 
@@ -41,11 +42,13 @@ def get_models():
                     roc_auc = metrics.get("roc_auc", metrics.get("roc_auc_final", 0.0))
                     f1 = metrics.get("f1", metrics.get("f1_final", 0.0))
                     accuracy = metrics.get(
-                        "accuracy", metrics.get("accuracy_final", 0.0)
+                        "accuracy",
+                        metrics.get("accuracy_final", 0.0),
                     )
 
                     model_type = run.data.tags.get(
-                        "model_type", run.info.run_name or "unknown"
+                        "model_type",
+                        run.info.run_name or "unknown",
                     )
                     model_display_name = model_type.replace("_", " ").title()
 
@@ -62,10 +65,10 @@ def get_models():
                             f1=float(f1),
                             accuracy=float(accuracy),
                             is_champion=is_champ,
-                        )
+                        ),
                     )
-    except Exception as e:
-        print(f"Error querying MLflow for models: {e}")
+    except Exception:
+        pass
 
     # If no champion was found (either because registry runs are missing or fallback model is active),
     # append the currently loaded model as champion to ensure UI clarity.
@@ -86,7 +89,7 @@ def get_models():
                 f1=0.658 if champion_run_id != "fallback" else 0.0,
                 accuracy=0.792 if champion_run_id != "fallback" else 0.50,
                 is_champion=True,
-            )
+            ),
         )
 
     # Sort by PR-AUC descending

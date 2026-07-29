@@ -12,12 +12,15 @@ except ImportError:
 
 
 def explain_patient_lime(
-    model, X_train: pd.DataFrame, patient_preprocessed: pd.DataFrame
+    model,
+    X_train: pd.DataFrame,
+    patient_preprocessed: pd.DataFrame,
 ) -> str:
-    """
-    Generates a LIME tabular explanation for a single patient.
+    """Generates a LIME tabular explanation for a single patient.
+
     Returns:
         str: HTML representation of the explanation.
+
     """
     # Create prediction function wrapper based on model type
     if HAS_TENSORFLOW and Sequential is not None and isinstance(model, Sequential):

@@ -1,5 +1,4 @@
-"""
-Injects the clinical design system CSS into the Streamlit app.
+"""Injects the clinical design system CSS into the Streamlit app.
 Implements the design tokens from UI_UX_Brief.md: navy/teal/amber palette,
 Source Serif 4 + IBM Plex Sans/Mono typography, hairline borders, no shadows.
 """

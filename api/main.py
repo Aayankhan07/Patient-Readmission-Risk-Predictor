@@ -2,11 +2,12 @@ import os
 
 os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.model_loader import model_state
-from api.routes import health, predict, explain
+from api.routes import explain, health, predict
 
 
 @asynccontextmanager

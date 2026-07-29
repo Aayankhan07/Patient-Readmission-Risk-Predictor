@@ -1,9 +1,8 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PatientInput(BaseModel):
-    """
-    Patient demographics, admission details, and lab values.
+    """Patient demographics, admission details, and lab values.
     All secondary features have defaults matching dataset medians/modes.
     """
 
@@ -12,7 +11,10 @@ class PatientInput(BaseModel):
         description="Age bracket of the patient (e.g. [50-60), [60-70))",
     )
     time_in_hospital: int = Field(
-        default=3, ge=1, le=14, description="Time spent in hospital in days"
+        default=3,
+        ge=1,
+        le=14,
+        description="Time spent in hospital in days",
     )
     num_procedures: int = Field(
         default=1,
@@ -21,13 +23,20 @@ class PatientInput(BaseModel):
         description="Number of non-lab procedures during encounter",
     )
     num_medications: int = Field(
-        default=15, ge=1, le=81, description="Number of distinct medications prescribed"
+        default=15,
+        ge=1,
+        le=81,
+        description="Number of distinct medications prescribed",
     )
     number_diagnoses: int = Field(
-        default=9, ge=1, le=16, description="Number of diagnoses entered in system"
+        default=9,
+        ge=1,
+        le=16,
+        description="Number of diagnoses entered in system",
     )
     A1Cresult: str = Field(
-        default="None", description="A1C lab result (e.g. None, Normal, >7, >8)"
+        default="None",
+        description="A1C lab result (e.g. None, Normal, >7, >8)",
     )
     insulin: str = Field(
         default="No",
@@ -74,7 +83,8 @@ class PatientInput(BaseModel):
     glyburide_metformin: str = Field(default="No", alias="glyburide-metformin")
     glipizide_metformin: str = Field(default="No", alias="glipizide-metformin")
     glimepiride_pioglitazone: str = Field(
-        default="No", alias="glimepiride-pioglitazone"
+        default="No",
+        alias="glimepiride-pioglitazone",
     )
     metformin_rosiglitazone: str = Field(default="No", alias="metformin-rosiglitazone")
     metformin_pioglitazone: str = Field(default="No", alias="metformin-pioglitazone")
@@ -92,6 +102,6 @@ class PatientInput(BaseModel):
                 "A1Cresult": ">8",
                 "insulin": "Steady",
                 "diabetesMed": "Yes",
-            }
+            },
         },
     )

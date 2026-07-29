@@ -1,8 +1,8 @@
-from sklearn.ensemble import StackingClassifier
+from sklearn.ensemble import RandomForestClassifier, StackingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
-from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
+
 from src.utils.config import PARAMS
 
 
@@ -70,5 +70,8 @@ def get_stacking_classifier(params=None):
     final_est = LogisticRegression(random_state=42, max_iter=1000)
 
     return StackingClassifier(
-        estimators=estimators, final_estimator=final_est, cv=5, n_jobs=-1
+        estimators=estimators,
+        final_estimator=final_est,
+        cv=5,
+        n_jobs=-1,
     )

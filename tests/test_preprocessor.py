@@ -1,9 +1,10 @@
-import pandas as pd
 import numpy as np
+import pandas as pd
+
 from src.data.preprocessor import ReadmissionPreprocessor
 
 
-def test_preprocessor_fit_transform():
+def test_preprocessor_fit_transform() -> None:
     # 1. Arrange
     data = {
         "age": ["[10-20)", "[60-70)", np.nan],

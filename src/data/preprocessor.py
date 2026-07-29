@@ -1,20 +1,21 @@
 import os
+
 import joblib
-import pandas as pd
 import numpy as np
+import pandas as pd
+from imblearn.over_sampling import SMOTE
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.preprocessing import StandardScaler
-from imblearn.over_sampling import SMOTE
+
 from src.utils.config import PREPROCESSOR_PATH
 
 
 class ReadmissionPreprocessor(BaseEstimator, TransformerMixin):
-    """
-    Custom preprocessor class for the Patient Readmission Risk Predictor.
+    """Custom preprocessor class for the Patient Readmission Risk Predictor.
     Handles imputation, ordinal encoding of age, one-hot encoding, and scaling.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.numeric_cols = []
         self.categorical_cols = []
         self.median_values = {}
@@ -126,7 +127,6 @@ def preprocess_raw_dataset(df: pd.DataFrame):
     # 1. Drop columns with > 40% missing values
     missing_pct = df.isnull().mean()
     cols_to_drop = missing_pct[missing_pct > 0.40].index.tolist()
-    print(f"Dropping columns with > 40% missing values: {cols_to_drop}")
     df = df.drop(columns=cols_to_drop)
 
     # 2. Drop duplicate rows
@@ -135,7 +135,7 @@ def preprocess_raw_dataset(df: pd.DataFrame):
     # 3. Map target: readmitted -> binary (1 if <30, else 0)
     if "readmitted" in df.columns:
         df["readmitted"] = df["readmitted"].apply(
-            lambda x: 1 if str(x).strip() == "<30" else 0
+            lambda x: 1 if str(x).strip() == "<30" else 0,
         )
 
     return df
@@ -143,7 +143,6 @@ def preprocess_raw_dataset(df: pd.DataFrame):
 
 def apply_smote(X: pd.DataFrame, y: pd.Series):
     """Balances classes in the training set using SMOTE."""
-    print("Applying SMOTE to balance classes...")
     smote = SMOTE(random_state=42)
     X_res, y_res = smote.fit_resample(X, y)
     return pd.DataFrame(X_res, columns=X.columns), pd.Series(y_res, name=y.name)
@@ -151,12 +150,11 @@ def apply_smote(X: pd.DataFrame, y: pd.Series):
 
 if __name__ == "__main__":
     from src.data.loader import load_raw_data
-    from src.data.splitter import split_data
 
     # Import the class from the module namespace so that pickling works correctly
     from src.data.preprocessor import ReadmissionPreprocessor
+    from src.data.splitter import split_data
 
-    print("Running data preprocessing stage...")
     # 1. Load Raw Dataset
     df = load_raw_data()
 
@@ -185,7 +183,6 @@ if __name__ == "__main__":
     # Save the preprocessor to models/preprocessor.pkl
     os.makedirs(os.path.dirname(PREPROCESSOR_PATH), exist_ok=True)
     joblib.dump(preprocessor, PREPROCESSOR_PATH)
-    print(f"Saved fitted preprocessor to {PREPROCESSOR_PATH}")
 
     # 5. Apply SMOTE to training set only
     X_train_res, y_train_res = apply_smote(X_train_scaled, y_train)
@@ -197,16 +194,19 @@ if __name__ == "__main__":
 
     # Save processed splits locally
     processed_dir = os.path.dirname(PREPROCESSOR_PATH).replace(
-        "models", "data/processed"
+        "models",
+        "data/processed",
     )
     os.makedirs(processed_dir, exist_ok=True)
     X_train_res.assign(readmitted=y_train_res.values).to_csv(
-        os.path.join(processed_dir, "train_processed.csv"), index=False
+        os.path.join(processed_dir, "train_processed.csv"),
+        index=False,
     )
     X_val_scaled.assign(readmitted=y_val.values).to_csv(
-        os.path.join(processed_dir, "val_processed.csv"), index=False
+        os.path.join(processed_dir, "val_processed.csv"),
+        index=False,
     )
     X_test_scaled.assign(readmitted=y_test.values).to_csv(
-        os.path.join(processed_dir, "test_processed.csv"), index=False
+        os.path.join(processed_dir, "test_processed.csv"),
+        index=False,
     )
-    print("Preprocessing complete. Processed splits saved in data/processed/.")

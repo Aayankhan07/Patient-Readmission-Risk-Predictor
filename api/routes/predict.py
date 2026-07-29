@@ -1,43 +1,53 @@
+import json
 import time
 import uuid
-import json
+
 import pandas as pd
-from fastapi import APIRouter, HTTPException, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, HTTPException
+
+from api.model_loader import model_state
 from api.schemas.patient import PatientInput
 from api.schemas.response import PredictionResponse
-from api.model_loader import model_state
-from src.explainability.shap_explainer import explain_patient_shap
-from src.explainability.lime_explainer import explain_patient_lime
 from api.utils.audit import log_prediction_audit
+from src.explainability.lime_explainer import explain_patient_lime
+from src.explainability.shap_explainer import explain_patient_shap
 
 router = APIRouter()
 
 
-def compute_explanation_background(patient_id: str):
+def compute_explanation_background(patient_id: str) -> None:
     """Asynchronously calculates SHAP and LIME metrics in a background thread."""
     try:
         preprocessed_df = model_state.retrieve_prediction(patient_id)
         if preprocessed_df is None:
-            raise ValueError(f"No preprocessed features cached for {patient_id}")
+            msg = f"No preprocessed features cached for {patient_id}"
+            raise ValueError(msg)
 
         X_background = model_state.X_background
         if X_background is None:
-            raise ValueError("Background dataset not loaded")
+            msg = "Background dataset not loaded"
+            raise ValueError(msg)
 
         # Compute SHAP
         shap_dict, base_val = explain_patient_shap(
-            model_state.model, X_background, preprocessed_df
+            model_state.model,
+            X_background,
+            preprocessed_df,
         )
 
         # Sort features by absolute SHAP impact
         sorted_feats = sorted(
-            shap_dict.items(), key=lambda item: abs(item[1]), reverse=True
+            shap_dict.items(),
+            key=lambda item: abs(item[1]),
+            reverse=True,
         )
         top_risk_factors = [feat for feat, val in sorted_feats[:3]]
 
         # Compute LIME HTML Explanation
         lime_html = explain_patient_lime(
-            model_state.model, X_background, preprocessed_df
+            model_state.model,
+            X_background,
+            preprocessed_df,
         )
 
         explanation_data = {
@@ -51,7 +61,9 @@ def compute_explanation_background(patient_id: str):
         # Store in Redis/memory and set status to completed
         if model_state.use_redis and model_state.redis_client:
             model_state.redis_client.setex(
-                f"explain:{patient_id}", 3600, json.dumps(explanation_data)
+                f"explain:{patient_id}",
+                3600,
+                json.dumps(explanation_data),
             )
             model_state.redis_client.set(f"status:{patient_id}", "completed")
         else:
@@ -59,28 +71,23 @@ def compute_explanation_background(patient_id: str):
             model_state.predictions_store[f"status:{patient_id}"] = "completed"
 
     except Exception as err:
-        print(f"Background XAI processing failed for patient {patient_id}: {err}")
         if model_state.use_redis and model_state.redis_client:
-            model_state.redis_client.set(f"status:{patient_id}", f"failed: {str(err)}")
+            model_state.redis_client.set(f"status:{patient_id}", f"failed: {err!s}")
         else:
-            model_state.predictions_store[f"status:{patient_id}"] = (
-                f"failed: {str(err)}"
-            )
+            model_state.predictions_store[f"status:{patient_id}"] = f"failed: {err!s}"
 
 
 def get_risk_tier(score: float) -> str:
     if score < 0.35:
         return "low"
-    elif score <= 0.65:
+    if score <= 0.65:
         return "medium"
-    else:
-        return "high"
+    return "high"
 
 
 @router.post("/predict", response_model=PredictionResponse)
 def predict_readmission(patient: PatientInput, background_tasks: BackgroundTasks):
-    """
-    Accepts patient information, preprocesses features, runs inference,
+    """Accepts patient information, preprocesses features, runs inference,
     and returns risk score + tier. Starts background calculations for explanations.
     """
     if not model_state.loaded or model_state.model is None:
@@ -103,7 +110,8 @@ def predict_readmission(patient: PatientInput, background_tasks: BackgroundTasks
 
     except Exception as e:
         raise HTTPException(
-            status_code=400, detail=f"Inference preprocessing failed: {str(e)}"
+            status_code=400,
+            detail=f"Inference preprocessing failed: {e!s}",
         )
 
     inference_ms = (time.time() - start_time) * 1000.0

@@ -1,16 +1,17 @@
 import os
+
 import matplotlib.pyplot as plt
 from sklearn.metrics import (
+    ConfusionMatrixDisplay,
+    PrecisionRecallDisplay,
+    RocCurveDisplay,
     accuracy_score,
+    average_precision_score,
+    confusion_matrix,
     f1_score,
     precision_score,
     recall_score,
     roc_auc_score,
-    average_precision_score,
-    confusion_matrix,
-    RocCurveDisplay,
-    PrecisionRecallDisplay,
-    ConfusionMatrixDisplay,
 )
 
 
@@ -32,7 +33,7 @@ def compute_metrics(y_true, y_prob, threshold=0.5):
     }
 
 
-def save_confusion_matrix_plot(y_true, y_prob, save_path, threshold=0.5):
+def save_confusion_matrix_plot(y_true, y_prob, save_path, threshold=0.5) -> None:
     """Generates and saves the confusion matrix plot."""
     if len(y_prob.shape) > 1 and y_prob.shape[1] > 1:
         y_prob = y_prob[:, 1]
@@ -40,10 +41,11 @@ def save_confusion_matrix_plot(y_true, y_prob, save_path, threshold=0.5):
 
     cm = confusion_matrix(y_true, y_pred)
     disp = ConfusionMatrixDisplay(
-        confusion_matrix=cm, display_labels=["Not Readmitted", "Readmitted"]
+        confusion_matrix=cm,
+        display_labels=["Not Readmitted", "Readmitted"],
     )
 
-    fig, ax = plt.subplots(figsize=(6, 6))
+    _fig, ax = plt.subplots(figsize=(6, 6))
     disp.plot(cmap="Blues", ax=ax, values_format="d")
     plt.title("Confusion Matrix")
     plt.tight_layout()
@@ -52,12 +54,12 @@ def save_confusion_matrix_plot(y_true, y_prob, save_path, threshold=0.5):
     plt.close()
 
 
-def save_roc_curve_plot(y_true, y_prob, save_path):
+def save_roc_curve_plot(y_true, y_prob, save_path) -> None:
     """Generates and saves the ROC curve plot."""
     if len(y_prob.shape) > 1 and y_prob.shape[1] > 1:
         y_prob = y_prob[:, 1]
 
-    fig, ax = plt.subplots(figsize=(6, 6))
+    _fig, ax = plt.subplots(figsize=(6, 6))
     RocCurveDisplay.from_predictions(y_true, y_prob, ax=ax)
     plt.title("ROC Curve")
     plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
@@ -67,12 +69,12 @@ def save_roc_curve_plot(y_true, y_prob, save_path):
     plt.close()
 
 
-def save_pr_curve_plot(y_true, y_prob, save_path):
+def save_pr_curve_plot(y_true, y_prob, save_path) -> None:
     """Generates and saves the Precision-Recall curve plot."""
     if len(y_prob.shape) > 1 and y_prob.shape[1] > 1:
         y_prob = y_prob[:, 1]
 
-    fig, ax = plt.subplots(figsize=(6, 6))
+    _fig, ax = plt.subplots(figsize=(6, 6))
     PrecisionRecallDisplay.from_predictions(y_true, y_prob, ax=ax)
     plt.title("Precision-Recall Curve")
     plt.tight_layout()

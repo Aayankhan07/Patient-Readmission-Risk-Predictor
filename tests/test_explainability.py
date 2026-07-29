@@ -1,11 +1,12 @@
-import pandas as pd
 import numpy as np
+import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from src.explainability.shap_explainer import explain_patient_shap
+
 from src.explainability.lime_explainer import explain_patient_lime
+from src.explainability.shap_explainer import explain_patient_shap
 
 
-def test_explain_patient_shap_and_lime():
+def test_explain_patient_shap_and_lime() -> None:
     # 1. Arrange synthetic background dataset and preprocessed patient row
     cols = ["feature_1", "feature_2", "feature_3", "feature_4"]
     X_bg = pd.DataFrame(np.random.randn(20, 4), columns=cols)

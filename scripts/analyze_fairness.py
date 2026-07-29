@@ -1,11 +1,12 @@
-import os
 import json
-import numpy as np
-import pandas as pd
-from sklearn.metrics import accuracy_score, roc_auc_score
+import os
 
 # Add project root to sys.path so we can import api modules
 import sys
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import accuracy_score, roc_auc_score
 
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if project_root not in sys.path:
@@ -33,17 +34,17 @@ def calculate_group_metrics(df, group_mask, group_name, model_state):
     # 1. Run predictions directly using the underlying model object
     if model_state.model_type == "ann":
         preds_probs = model_state.model.predict(
-            X_group.values.astype(np.float32), verbose=0
+            X_group.values.astype(np.float32),
+            verbose=0,
         ).flatten()
-    else:
-        if hasattr(model_state.model, "predict_proba"):
-            preds_probs = model_state.model.predict_proba(X_group)
-            if len(preds_probs.shape) > 1 and preds_probs.shape[1] > 1:
-                preds_probs = preds_probs[:, 1]
-            else:
-                preds_probs = preds_probs.flatten()
+    elif hasattr(model_state.model, "predict_proba"):
+        preds_probs = model_state.model.predict_proba(X_group)
+        if len(preds_probs.shape) > 1 and preds_probs.shape[1] > 1:
+            preds_probs = preds_probs[:, 1]
         else:
-            preds_probs = model_state.model.predict(X_group).flatten()
+            preds_probs = preds_probs.flatten()
+    else:
+        preds_probs = model_state.model.predict(X_group).flatten()
 
     preds_binary = (preds_probs >= 0.5).astype(int)
 
@@ -67,8 +68,7 @@ def calculate_group_metrics(df, group_mask, group_name, model_state):
     }
 
 
-def analyze_fairness():
-    print("Initializing healthcare demographic fairness analysis...")
+def analyze_fairness() -> None:
 
     # 1. Load active champion model state
     os.environ["MLFLOW_ALLOW_FILE_STORE"] = "true"
@@ -76,16 +76,11 @@ def analyze_fairness():
     model_state.load()
 
     if not model_state.loaded:
-        print(
-            "WARNING: Model state did not load. Using default baseline configuration."
-        )
+        pass
 
     # 2. Load preprocessed test dataset
     test_path = "data/processed/test_processed.csv"
     if not os.path.exists(test_path):
-        print(
-            "ERROR: Processed test dataset 'test_processed.csv' is missing. Run preprocessing first."
-        )
         return
 
     df = pd.read_csv(test_path)
@@ -127,20 +122,12 @@ def analyze_fairness():
         "demographic_parity_ratio_gender": {},
     }
 
-    print("\n--- Race Subgroup Evaluations ---")
     for group_name, mask in race_masks.items():
         res = calculate_group_metrics(df, mask, group_name, model_state)
-        print(
-            f"Group: {group_name:<30} | n: {res['sample_size']:<5} | Acc: {res['accuracy']:.4f} | AUC: {res['roc_auc']:.4f} | SR: {res['selection_rate']:.4f}"
-        )
         fairness_results["race"].append(res)
 
-    print("\n--- Gender Subgroup Evaluations ---")
     for group_name, mask in gender_masks.items():
         res = calculate_group_metrics(df, mask, group_name, model_state)
-        print(
-            f"Group: {group_name:<30} | n: {res['sample_size']:<5} | Acc: {res['accuracy']:.4f} | AUC: {res['roc_auc']:.4f} | SR: {res['selection_rate']:.4f}"
-        )
         fairness_results["gender"].append(res)
 
     # 5. Compute Demographic Parity Ratios
@@ -164,7 +151,7 @@ def analyze_fairness():
 
     gender_ratio = female_sr / male_sr if male_sr > 0 else 1.0
     fairness_results["demographic_parity_ratio_gender"] = {
-        "Female_vs_Male": round(gender_ratio, 4)
+        "Female_vs_Male": round(gender_ratio, 4),
     }
 
     # 6. Save results locally
@@ -173,8 +160,6 @@ def analyze_fairness():
     output_path = os.path.join(output_dir, "fairness_metrics.json")
     with open(output_path, "w") as f:
         json.dump(fairness_results, f, indent=4)
-
-    print(f"\nFairness and subgroup evaluations saved successfully to: {output_path}")
 
 
 if __name__ == "__main__":

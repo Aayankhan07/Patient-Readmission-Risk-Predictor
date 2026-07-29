@@ -1,15 +1,17 @@
 import os
+
 import pandas as pd
-import streamlit as st
 import plotly.graph_objects as go
+import streamlit as st
+
 from dashboard.components.shap_chart import render_global_importance_chart
 
 
-def render_leaderboard(models_data: list[dict]):
+def render_leaderboard(models_data: list[dict]) -> None:
     """Renders the model comparison leaderboard page, metrics curves, and run details."""
     if not models_data:
         st.warning(
-            "No champion model registered yet. Please run the training pipeline first."
+            "No champion model registered yet. Please run the training pipeline first.",
         )
         st.markdown("""
         **How to Train & Register Models:**
@@ -27,7 +29,7 @@ def render_leaderboard(models_data: list[dict]):
     st.markdown('<div class="clinical-card">', unsafe_allow_html=True)
     st.markdown("### Model Comparison Leaderboard")
     st.caption(
-        "Ranked by PR-AUC — the primary metric for this imbalanced classification task"
+        "Ranked by PR-AUC — the primary metric for this imbalanced classification task",
     )
 
     # Convert models data to a leaderboard table
@@ -44,7 +46,7 @@ def render_leaderboard(models_data: list[dict]):
                 "F1 Score": f"{m['f1']:.4f}",
                 "Accuracy": f"{m['accuracy']:.4f}",
                 "Status": m["stage"],
-            }
+            },
         )
 
     st.table(pd.DataFrame(leaderboard_rows))
@@ -82,8 +84,8 @@ def render_leaderboard(models_data: list[dict]):
                     y=y,
                     mode="lines",
                     name=f"{m['name']} (AUC={auc:.3f})",
-                    line=dict(color=color, width=3 if m["is_champion"] else 2),
-                )
+                    line={"color": color, "width": 3 if m["is_champion"] else 2},
+                ),
             )
 
         fig_roc.add_trace(
@@ -92,25 +94,25 @@ def render_leaderboard(models_data: list[dict]):
                 y=[0, 1],
                 mode="lines",
                 name="Baseline (AUC=0.500)",
-                line=dict(color="#DDDAD3", dash="dash"),
-            )
+                line={"color": "#DDDAD3", "dash": "dash"},
+            ),
         )
 
         fig_roc.update_layout(
             title="Comparison of ROC Curves",
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            xaxis=dict(
-                title="False Positive Rate",
-                tickfont=dict(color="#6B6B6E"),
-                gridcolor="rgba(0,0,0,0.05)",
-            ),
-            yaxis=dict(
-                title="True Positive Rate",
-                tickfont=dict(color="#6B6B6E"),
-                gridcolor="rgba(0,0,0,0.05)",
-            ),
-            margin=dict(l=40, r=40, t=50, b=40),
+            xaxis={
+                "title": "False Positive Rate",
+                "tickfont": {"color": "#6B6B6E"},
+                "gridcolor": "rgba(0,0,0,0.05)",
+            },
+            yaxis={
+                "title": "True Positive Rate",
+                "tickfont": {"color": "#6B6B6E"},
+                "gridcolor": "rgba(0,0,0,0.05)",
+            },
+            margin={"l": 40, "r": 40, "t": 50, "b": 40},
             height=300,
         )
         st.plotly_chart(fig_roc, use_container_width=True)
@@ -120,7 +122,7 @@ def render_leaderboard(models_data: list[dict]):
     st.markdown("### Model Details & Artifacts")
     for m in models_data:
         with st.expander(
-            f"{'★ ' if m['is_champion'] else ''}{m['name']} ({m['stage']})"
+            f"{'★ ' if m['is_champion'] else ''}{m['name']} ({m['stage']})",
         ):
             st.write(f"**Model Name:** {m['name']}")
             st.write(f"**MLflow Stage:** {m['stage']}")

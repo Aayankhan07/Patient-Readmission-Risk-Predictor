@@ -1,8 +1,9 @@
 import numpy as np
+
 from src.evaluation.metrics import compute_metrics
 
 
-def test_compute_metrics():
+def test_compute_metrics() -> None:
     # Arrange
     y_true = np.array([0, 1, 0, 1, 0, 0, 1, 0, 0, 1])
     y_prob = np.array([0.1, 0.9, 0.2, 0.8, 0.3, 0.4, 0.7, 0.2, 0.1, 0.9])
@@ -20,7 +21,7 @@ def test_compute_metrics():
 
     # Test with partial incorrects
     y_prob_imperfect = np.array(
-        [0.1, 0.2, 0.2, 0.8, 0.3, 0.4, 0.7, 0.2, 0.1, 0.9]
+        [0.1, 0.2, 0.2, 0.8, 0.3, 0.4, 0.7, 0.2, 0.1, 0.9],
     )  # true at index 1 has low probability
     metrics_imperfect = compute_metrics(y_true, y_prob_imperfect)
     assert metrics_imperfect["accuracy"] == 0.9

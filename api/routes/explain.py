@@ -1,6 +1,8 @@
 import json
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
+
 from api.model_loader import model_state
 
 router = APIRouter()
@@ -8,8 +10,7 @@ router = APIRouter()
 
 @router.get("/explain/{patient_id}")
 def explain_prediction(patient_id: str):
-    """
-    Retrieves the background-calculated explanations.
+    """Retrieves the background-calculated explanations.
     Returns HTTP 202 if pending, 200 with data if complete.
     """
     # 1. Retrieve status
@@ -27,12 +28,14 @@ def explain_prediction(patient_id: str):
     if status == "pending":
         # 202 Accepted indicates request accepted but processing not complete
         return JSONResponse(
-            status_code=202, content={"status": "pending", "patient_id": patient_id}
+            status_code=202,
+            content={"status": "pending", "patient_id": patient_id},
         )
 
     if status.startswith("failed"):
         raise HTTPException(
-            status_code=500, detail=f"Explanation processing failed: {status}"
+            status_code=500,
+            detail=f"Explanation processing failed: {status}",
         )
 
     # 2. Retrieve completed payload

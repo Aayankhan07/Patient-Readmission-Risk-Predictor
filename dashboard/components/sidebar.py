@@ -1,6 +1,7 @@
 import os
-import streamlit as st
+
 import requests
+import streamlit as st
 
 
 def render_sidebar():
@@ -65,7 +66,7 @@ def render_sidebar():
                     f"**Champion Family:**\n"
                     f"{champion.get('name', 'unknown')}\n\n"
                     f"**Status:**\n"
-                    f"`{champion.get('stage', 'n/a')}`"
+                    f"`{champion.get('stage', 'n/a')}`",
                 )
             else:
                 st.sidebar.warning("No champion loaded.")
