@@ -87,9 +87,10 @@ sequenceDiagram
     Streamlit->>Clinician: Display Diagnostics charts
 ```
 
-## 🚀 Quick Navigation
-* 📈 **[Model Card & Fairness Audits](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/MODEL_CARD.md)**: Read the clinical intended use, subgroup metrics performance breakdown (with sample count $n$ sizes), and ethical limitations.
-* ☁️ **[Cloud Deployment & Infrastructure (IaC)](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/DEPLOYMENT.md)**: Setup guide and Terraform configurations (`main.tf`) for deploying to Google Cloud Run and AWS ECS Fargate container instances.
+## 🚀 Documentation & Quick Navigation
+* 📚 **[Project Documentation Hub](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/docs/README.md)**: Complete guide index including Architecture, API Specs, Data Pipeline, Model Governance, Deployment, and Clinical Manual.
+* 📈 **[Model Card & Fairness Audits](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/docs/MODEL_GOVERNANCE.md)**: Read the clinical intended use, subgroup metrics performance breakdown (with sample count $n$ sizes), and ethical limitations.
+* ☁️ **[Cloud Deployment & Infrastructure (IaC)](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/docs/DEPLOYMENT_GUIDE.md)**: Setup guide and Terraform configurations (`main.tf`) for deploying to Google Cloud Run and AWS ECS Fargate container instances.
 
 ### 🛡️ Robust Model Loading & Fallback Strategy
 When the FastAPI server starts, its lifecycle manager (`lifespan`) initializes a singleton `ModelState` that handles model resolving automatically, following a strict fallback sequence:
