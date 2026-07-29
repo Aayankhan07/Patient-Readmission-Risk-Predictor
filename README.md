@@ -331,4 +331,6 @@ The repository utilizes a CI workflow located at [.github/workflows/ci.yml](file
 1. Spins up an `ubuntu-latest` runner.
 2. Installs Python 3.10.
 3. Installs package dependencies via `pip`.
-4. Executes the full test suite via `pytest`.
+4. Executes the full test suite via `pytest`. 
+
+AK
