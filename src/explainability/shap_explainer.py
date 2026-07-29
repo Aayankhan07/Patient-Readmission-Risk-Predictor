@@ -37,8 +37,8 @@ def get_shap_explainer(model, X_background: pd.DataFrame):
     Returns an appropriate SHAP explainer based on the model type.
     """
     # Use K-Means to summarize background dataset if too large to speed up computations
-    if len(X_background) > 50:
-        kmeans_res = shap.kmeans(X_background, 50)
+    if len(X_background) > 10:
+        kmeans_res = shap.kmeans(X_background, 10)
         # Extract numpy array from DenseData if returned, else use as is
         X_bg_sampled = kmeans_res.data if hasattr(kmeans_res, "data") else kmeans_res
     else:
