@@ -13,6 +13,24 @@ except ImportError:
     Sequential = None
     HAS_TENSORFLOW = False
 
+# Patch SHAP's XGBoost UBJSON loader to handle array-formatted base_score string in XGBoost 2.0+
+try:
+    import shap.explainers._tree as _tree_mod
+
+    _orig_decode = _tree_mod.decode_ubjson_buffer
+
+    def _patched_decode(fd):
+        res = _orig_decode(fd)
+        if isinstance(res, dict) and "learner" in res:
+            lmp = res["learner"].get("learner_model_param", {})
+            if isinstance(lmp.get("base_score"), str):
+                lmp["base_score"] = lmp["base_score"].strip("[] ")
+        return res
+
+    _tree_mod.decode_ubjson_buffer = _patched_decode
+except Exception:
+    pass
+
 
 def get_shap_explainer(model, X_background: pd.DataFrame):
     """
