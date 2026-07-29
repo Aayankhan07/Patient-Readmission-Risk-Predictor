@@ -1,0 +1,11 @@
+age,time_in_hospital,num_procedures,num_medications,number_diagnoses,A1Cresult,insulin,diabetesMed,race,gender,admission_type_id,discharge_disposition_id,admission_source_id,num_lab_procedures,number_outpatient,number_emergency,number_inpatient,diag_1,diag_2,diag_3,max_glu_serum,metformin,repaglinide,nateglinide,chlorpropamide,glimepiride,acetohexamide,glipizide,glyburide,tolbutamide,pioglitazone,rosiglitazone,acarbose,miglitol,troglitazone,tolazamide,examide,citoglipton,glyburide-metformin,glipizide-metformin,glimepiride-pioglitazone,metformin-rosiglitazone,metformin-pioglitazone,change
+[60-70),5,2,14,7,>8,Steady,Yes,Caucasian,Female,1,1,7,45,0,0,1,250.8,401,428,None,No,No,No,No,No,No,Steady,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Ch
+[70-80),7,1,22,9,None,Up,Yes,Caucasian,Male,2,1,1,55,1,0,2,414,250,401,None,Steady,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Ch
+[50-60),3,0,9,5,Normal,No,No,African American,Female,1,1,7,32,0,0,0,250,428,276,None,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No
+[80-90),10,3,28,9,>7,Down,Yes,Caucasian,Female,3,3,1,68,2,1,4,428,250.02,401,>300,No,No,No,No,No,No,Steady,Steady,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Ch
+[40-50),2,1,11,4,None,Steady,Yes,Hispanic,Male,1,1,7,38,0,0,0,250,401,414,None,Steady,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No
+[60-70),4,0,16,8,>8,Up,Yes,Other,Male,1,1,7,49,0,0,1,414,250,428,None,No,No,No,No,No,No,No,No,No,Steady,No,No,No,No,No,No,No,No,No,No,No,No,Ch
+[70-80),6,2,19,9,None,No,Yes,Caucasian,Female,2,1,7,51,1,0,0,250.8,428,401,None,Steady,No,No,No,Steady,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Ch
+[30-40),1,0,6,3,Normal,No,No,Caucasian,Male,1,1,7,25,0,0,0,250,276,401,None,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No
+[80-90),8,4,24,9,>8,Down,Yes,African American,Female,1,1,7,62,3,2,3,428,250.01,414,>200,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Ch
+[50-60),4,1,13,6,None,Steady,Yes,Caucasian,Male,1,1,7,41,0,0,0,250,401,428,None,No,No,No,No,No,No,Steady,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No,No
