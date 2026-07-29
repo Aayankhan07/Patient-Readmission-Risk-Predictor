@@ -177,3 +177,15 @@ temp_plots/
 * (Conflict)*
 
 /mlruns
+
+# Audit logs & SQLite databases
+*.db
+*.db-journal
+data/*.db
+
+# Scratch & temporary workspace files
+scratch/
+temp_plots/
+dashboard/*_report.html
+*.html_report
+
