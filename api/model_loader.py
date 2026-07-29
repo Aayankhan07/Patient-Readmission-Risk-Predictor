@@ -241,7 +241,7 @@ class ModelState:
                 dummy_target[1] = 1
 
             dummy_model = LogisticRegression(random_state=42)
-            dummy_model.fit(self.X_background.values, dummy_target)
+            dummy_model.fit(self.X_background, dummy_target)
 
             self.model = dummy_model
             self.model_type = "logistic_regression"
