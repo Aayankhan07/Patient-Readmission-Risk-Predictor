@@ -1,0 +1,7 @@
+# GCP Project Configuration
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+
+# Container Image URIs (Artifact Registry / GCR)
+api_image       = "us-central1-docker.pkg.dev/your-gcp-project-id/prrp-repository/prrp-api:latest"
+dashboard_image = "us-central1-docker.pkg.dev/your-gcp-project-id/prrp-repository/prrp-dashboard:latest"
