@@ -19,6 +19,13 @@ class ExplainResponse(BaseModel):
     lime_html: str
 
 
+class ExplainPending(BaseModel):
+    """Body returned with HTTP 202 while the explanation job is still running."""
+
+    status: str
+    patient_id: str
+
+
 class ModelInfo(BaseModel):
     name: str
     stage: str

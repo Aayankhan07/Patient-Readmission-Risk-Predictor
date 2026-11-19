@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.model_loader import model_state
-from api.routes import explain, health, predict
+from api.routes import explain, fairness, health, predict
 
 
 @asynccontextmanager
@@ -46,3 +46,4 @@ app.add_middleware(
 app.include_router(health.router, tags=["Health"])
 app.include_router(predict.router, tags=["Inference"])
 app.include_router(explain.router, tags=["Explainability"])
+app.include_router(fairness.router, tags=["Fairness"])

@@ -338,6 +338,22 @@ The dashboard provides a premium medical decision support workspace:
 
 ---
 
+### Next.js frontend (`web/`)
+
+The Streamlit dashboard is being replaced by a Next.js app in [`web/`](web/README.md), which reads the same FastAPI contract and keeps every number API-sourced:
+
+```bash
+source venv/Scripts/activate
+uvicorn api.main:app --host 127.0.0.1 --port 8000   # terminal 1
+
+cd web && npm install
+PRRP_API_URL=http://127.0.0.1:8000 npm run dev       # terminal 2 → http://localhost:3000
+```
+
+The browser never calls FastAPI directly: server components and same-origin `/api/*` route handlers proxy it, and `PRRP_API_URL` stays server-side. `web/lib/schema.ts` is generated from `/openapi.json` (`npm run sync:contract`), so a schema change fails the typecheck instead of the page. Streamlit remains the default demo until the cutover (blocked on auth and the batch endpoint).
+
+---
+
 ## 8. Run Unit Tests & CI/CD
 
 Verify the test suite (preprocessor scaling, prediction logic, metrics calculations, and API contracts) directly inside the container by executing:

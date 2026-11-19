@@ -4,11 +4,21 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
 from api.model_loader import model_state
+from api.schemas.response import ExplainPending, ExplainResponse
 
 router = APIRouter()
 
 
-@router.get("/explain/{patient_id}")
+@router.get(
+    "/explain/{patient_id}",
+    response_model=ExplainResponse,
+    responses={
+        202: {
+            "model": ExplainPending,
+            "description": "Explanation is still being computed.",
+        },
+    },
+)
 def explain_prediction(patient_id: str):
     """Retrieves the background-calculated explanations.
     Returns HTTP 202 if pending, 200 with data if complete.

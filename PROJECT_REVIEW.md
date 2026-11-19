@@ -394,6 +394,47 @@ web/                          Next.js 15 (App Router) + TypeScript + Tailwind + 
 - Do not delete `dashboard/` until the Next pages pass the same smoke checks; a half-migrated frontend is worse than either end state.
 - Explicit non-goals: new features during the port, a mobile app, a design-system build-out beyond shadcn defaults, and any change to the serving contract beyond additive typed endpoints.
 
+### Migration status — `web/` exists and runs (executed ahead of P1 on request)
+
+The Next.js app is built and served from `web/`. It was moved ahead of P1 at the
+owner's request; the items that genuinely depend on P1 are listed below and are
+not faked.
+
+**What is in place**
+
+| Area | Result |
+| :--- | :--- |
+| Scaffold | Next.js 15 App Router, React 19, TypeScript `strict`, Tailwind v4, standalone output |
+| Contract | `web/lib/schema.ts` generated from `/openapi.json` by `npm run sync:contract`; pages use the generated types, so a schema change is a type error |
+| Pages | `/score` (form, risk card, band scale, SHAP bars, LIME, live explanation polling, what-if sandbox), `/models` (leaderboard + lineage), `/bulk` (CSV roster), `/fairness` (subgroup evidence), `/about` |
+| Shared source of truth | `web/lib/risk.ts`: bands (35/65), tier labels, colours and clinical copy in one module |
+| Server-side work | `/api/predict`, `/api/explain/[id]` and `/api/bulk` route handlers proxy FastAPI; `PRRP_API_URL` never reaches the browser; CSV parsing and per-row validation live in `web/lib/csv.ts` with unit tests |
+| Bulk contract | Partial failure: valid rows are scored (concurrency 4), invalid and failed rows come back per line instead of discarding the file |
+| New typed endpoint | `GET /fairness` serves the P0 report's subgroup metrics, equal-opportunity gaps and provenance — replacing the stale 15-row `data/fairness_metrics.json` read |
+| Charts | Feature contributions are drawn from the API's SHAP payload; the interpolated ROC curves are gone rather than reimplemented |
+| Container | `docker/Dockerfile.web` (multi-stage, standalone, non-root, healthcheck) |
+
+**Deliberately deferred**
+
+- **Auth (P1 item 7):** no session model exists in the API yet, so `/score` is
+  unauthenticated. Do not expose it to an untrusted network.
+- **`POST /predict/batch` (P1 item 8):** the web server fans out to `/predict`
+  today. When the endpoint lands, `web/lib/bulk.ts` becomes a thin client.
+- **Cutover:** Streamlit is still the running demo, `docker-compose.yml` is
+  unchanged and `dashboard/` is not deleted. A half-migrated frontend is worse
+  than either end state, and parity is blocked on the two items above.
+- **Drift page:** the Fairness page states that drift monitoring is not
+  implemented instead of rendering `dashboard/drift_report.html` (a file no job
+  ever produced).
+- **Playwright, ESLint/Prettier:** `tsc --noEmit`, `vitest` and `next build` run;
+  the browser-flow suite and lint config are not wired yet.
+
+**Verification performed:** `npm run typecheck` clean, `npm test` 12 passed,
+`next build` succeeded (10 routes), `/fairness` returns the report's gaps
+(race 0.209, age 0.108, gender 0.015), and `/score`, `/models`, `/fairness`,
+`/about` all render with HTTP 200 against the live API. Interactive flows were
+not clicked through in a browser.
+
 ### Suggested order of work (P0 → P1 → frontend track, ~6 weeks)
 
 | Days | Outcome |
@@ -452,9 +493,10 @@ specificity (XGBoost reaches 0.393 at the same specificity but wins on none of t
 selection criteria). These are **real but modest** numbers — exactly what this dataset
 supports, and a very different claim from 0.742.
 
-**Honest fairness finding:** equal-opportunity gaps on the holdout are race 0.206,
-age 0.185, gender 0.032. That is a real disparity, not a rounding artefact; it is
-why the fairness gate is a P2 item rather than a footnote.
+**Honest fairness finding:** equal-opportunity gaps on the holdout are race 0.209,
+age 0.108, gender 0.015 (read from the report, max−min recall over reliable
+groups). That is a real disparity, not a rounding artefact; it is why the fairness
+gate is a P2 item rather than a footnote.
 
 **Threshold, calibration and lineage**
 
