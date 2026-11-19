@@ -7,6 +7,8 @@ class PredictionResponse(BaseModel):
     risk_tier: str
     model_version: str
     inference_ms: float
+    threshold: float | None = None
+    calibrated: bool = False
 
 
 class ExplainResponse(BaseModel):

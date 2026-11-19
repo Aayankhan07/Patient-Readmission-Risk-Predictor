@@ -20,6 +20,12 @@ def health_check():
         "model_loaded": model_loaded,
         "preprocessor_loaded": preprocessor_loaded,
         "version": "1.0.0",
+        # Lineage: a served score can be traced to a run and a dataset.
+        "model_type": model_state.model_type,
+        "model_run_id": model_state.model_run_id,
+        "dataset_sha256": model_state.dataset_sha256,
+        "decision_threshold": model_state.threshold,
+        "calibrated": model_state.calibrator is not None,
     }
 
 
@@ -78,16 +84,16 @@ def get_models():
         if champion_run_id == "fallback":
             disp_name += " (Fallback)"
 
+        # The served model has no metrics recorded in MLflow (e.g. the synthetic
+        # fallback trained at startup). Report zeros rather than inventing values.
         models_list.append(
             ModelInfo(
-                name=disp_name,
-                stage="Fallback Production"
-                if champion_run_id == "fallback"
-                else "Production",
-                pr_auc=0.742 if champion_run_id != "fallback" else 0.50,
-                roc_auc=0.812 if champion_run_id != "fallback" else 0.50,
-                f1=0.658 if champion_run_id != "fallback" else 0.0,
-                accuracy=0.792 if champion_run_id != "fallback" else 0.50,
+                name=f"{disp_name} (unverified metrics)",
+                stage="Serving (metrics unavailable)",
+                pr_auc=0.0,
+                roc_auc=0.0,
+                f1=0.0,
+                accuracy=0.0,
                 is_champion=True,
             ),
         )

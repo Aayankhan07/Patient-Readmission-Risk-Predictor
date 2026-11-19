@@ -219,8 +219,18 @@ def generate_synthetic_data(path: str, num_samples: int = 2000):
 
 
 def load_raw_data() -> pd.DataFrame:
-    """Loads raw diabetic dataset, generating synthetic data if raw file is missing."""
+    """Loads raw diabetic dataset, generating synthetic data if raw file is missing.
+
+    Only ``?`` is treated as missing. In this dataset the *string* ``"None"`` is a
+    real category (``max_glu_serum`` and ``A1Cresult`` were not measured), and
+    pandas' default NA list turns it into NaN — which made both lab columns look
+    94%/82% missing and silently dropped them as unusable.
+    """
     if not os.path.exists(RAW_DATA_PATH):
         return generate_synthetic_data(RAW_DATA_PATH)
 
-    return pd.read_csv(RAW_DATA_PATH)
+    return pd.read_csv(
+        RAW_DATA_PATH,
+        na_values=["?"],
+        keep_default_na=False,
+    )

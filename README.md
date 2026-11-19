@@ -7,7 +7,22 @@
 [![MLflow](https://img.shields.io/badge/MLflow-0194E2?style=flat&logo=mlflow)](https://mlflow.org)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat&logo=python)](https://www.python.org)
 
-🏥 **Patient Readmission Risk Predictor (PRRP)** is a production-grade, end-to-end Machine Learning platform designed to predict the likelihood of diabetic patients being readmitted to the hospital within 30 days of discharge. 
+> ### ⚠️ Project status: research prototype on the real UCI cohort
+> `data/raw/diabetic_data.csv` is the full UCI *Diabetes 130-US hospitals* dataset (101,766 encounters, DVC-tracked); it is no longer a 100-row sample. Models are trained on a **patient-level** 70/15/15 split (no patient appears in two splits), with 30-day readmission (11.3% of encounters) as the target, Platt-calibrated probabilities, and a decision threshold chosen from an explicit precision floor rather than the default 0.5.
+>
+> Measured evidence lives in **[docs/MODEL_CARD.md](docs/MODEL_CARD.md)** and `reports/eval_<run_id>.json`, both generated from artifacts. This is **not** a clinical validation: the model is retrospective, single-health-system, and has never been deployed or prospectively evaluated.
+>
+> A full evidence-based audit — verified findings, partially built features, defects with file references, and a prioritised roadmap — is in **[PROJECT_REVIEW.md](PROJECT_REVIEW.md)**. Read it before quoting any number from this project.
+>
+> Reproduce the evidence:
+> ```bash
+> python -m src.data.preprocessor      # cohort filters + patient-level split
+> python -m scripts.train_baselines    # majority/LR/XGB + calibration + threshold
+> python -m scripts.run_evaluation     # cross-validation, bootstrap CIs, subgroups
+> python -m scripts.render_model_card  # regenerate MODEL_CARD.md + governance tables
+> ```
+
+🏥 **Patient Readmission Risk Predictor (PRRP)** is an end-to-end Machine Learning platform designed to predict the likelihood of diabetic patients being readmitted to the hospital within 30 days of discharge. 
 
 The platform implements a comparative model selection process between a classical ML family (Logistic Regression, Random Forest, XGBoost, and the Stacking Classifier ensemble) and a deep learning artificial neural network (ANN). Runs, parameters, artifacts, and metrics are tracked via **MLflow**, data pipelines are orchestrated using **DVC**, explanation payloads (SHAP & LIME) are handled asynchronously via a **FastAPI** backend with a **Redis** cache layer, and audit assessments are logged in a compliance **SQLite** database. These results are served dynamically to a modern Streamlit dashboard.
 
@@ -88,9 +103,10 @@ sequenceDiagram
 ```
 
 ## 🚀 Documentation & Quick Navigation
-* 📚 **[Project Documentation Hub](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/docs/README.md)**: Complete guide index including Architecture, API Specs, Data Pipeline, Model Governance, Deployment, and Clinical Manual.
-* 📈 **[Model Card & Fairness Audits](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/docs/MODEL_GOVERNANCE.md)**: Read the clinical intended use, subgroup metrics performance breakdown (with sample count $n$ sizes), and ethical limitations.
-* ☁️ **[Cloud Deployment & Infrastructure (IaC)](file:///d:/PROJECT%20REPOS/Patient%20Readmission%20Risk%20Predictor/docs/DEPLOYMENT_GUIDE.md)**: Setup guide and Terraform configurations (`main.tf`) for deploying to Google Cloud Run and AWS ECS Fargate container instances.
+* 📚 **[Project Documentation Hub](docs/README.md)**: Complete guide index including Architecture, API Specs, Data Pipeline, Model Governance, Deployment, and Clinical Manual.
+* 🔎 **[Technical Audit & Roadmap](PROJECT_REVIEW.md)**: Independent review with verified metrics, partially built features, known defects and a prioritised improvement plan.
+* 📈 **[Model Card & Fairness Audits](docs/MODEL_GOVERNANCE.md)**: Clinical intended use, recorded run metrics, sample sizes, and ethical limitations. The generated, artifact-backed card is **[docs/MODEL_CARD.md](docs/MODEL_CARD.md)**.
+* ☁️ **[Cloud Deployment & Infrastructure (IaC)](docs/DEPLOYMENT_GUIDE.md)**: Setup guide and the partial Terraform configuration (`main.tf`) for Google Cloud Run.
 
 ### 🛡️ Robust Model Loading & Fallback Strategy
 When the FastAPI server starts, its lifecycle manager (`lifespan`) initializes a singleton `ModelState` that handles model resolving automatically, following a strict fallback sequence:
@@ -165,10 +181,13 @@ dvc repro
 dvc dag
 ```
 
-The pipeline defines three stages:
-1. **`prepare`**: Loads `data/raw/diabetic_data.csv`, cleans features, splits data stratifiably (70/15/15), fits the `ReadmissionPreprocessor`, exports `models/preprocessor.pkl`, and saves processed splits under `data/processed/`.
-2. **`train_classical`**: Trains Logistic Regression, Random Forest, XGBoost, and the Stacking Classifier ensemble. Logs metrics, plots, and models to MLflow.
-3. **`train_ann`**: Compiles and trains the Keras Artificial Neural Network with Early Stopping and logs the training curves to MLflow.
+The pipeline defines the P0 evidence stages plus the legacy comparison stages:
+1. **`prepare`**: Loads `data/raw/diabetic_data.csv`, applies the cohort filters (hospice/death discharges, invalid gender, >40% missing columns), splits **by patient** (70/15/15, `GroupShuffleSplit` on `patient_nbr`, zero patient overlap), fits the `ReadmissionPreprocessor`, and saves the splits and reports under `data/processed/`.
+2. **`train_baselines`**: Trains the majority-class reference, logistic regression and XGBoost on the natural 11.3% prevalence (no SMOTE), fits a Platt calibrator, chooses the decision threshold under the precision-floor policy, registers the champion and writes `models/serving_metadata.json` + `models/calibrator.pkl`.
+3. **`evaluate`**: Runs 5-fold patient-grouped cross-validation, bootstrap confidence intervals, holdout calibration and subgroup metrics, writing `reports/eval_<run_id>.json`.
+4. **`model_card`**: Renders `docs/MODEL_CARD.md` and the governance performance tables from the reports and serving metadata.
+
+`train_classical` (LR/RF/XGB/Stacking) and `train_ann` remain available as legacy comparison stages; their metrics are not used as evidence because they are not part of the patient-level evaluation harness.
 
 ---
 
@@ -184,7 +203,7 @@ python -m scripts.train_all --tune --trials 10
 ```
 
 ### Hyperparameter Configurations (`params.yaml`)
-Parameters are controlled globally from [params.yaml](file:///c:/Users/Adeen/OneDrive/Desktop/Patient%20Readmission%20Risk%20Predictor/params.yaml). You can tweak model properties directly:
+Parameters are controlled globally from [params.yaml](params.yaml). You can tweak model properties directly:
 * **`data`**: Set validation and test split ratios.
 * **`models`**: Configure penalty criteria, estimators, and class imbalance handling (`scale_pos_weight` for XGBoost).
 * **`ann`**: Adjust network structure (neurons, dropout rates) and training constraints (epochs, batch size, learning rates, patience limits).
@@ -327,10 +346,8 @@ docker compose exec api pytest tests/ -v
 ```
 
 ### GitHub Actions CI Workflow
-The repository utilizes a CI workflow located at [.github/workflows/ci.yml](file:///d:/PROJECT REPOS/Patient Readmission Risk Predictor/.github/workflows/ci.yml) that automatically runs on every push and pull request to the `main` branch. The job performs the following:
+The repository utilizes a CI workflow located at [.github/workflows/ci.yml](.github/workflows/ci.yml) that automatically runs on every push and pull request to the `main` branch. The job performs the following:
 1. Spins up an `ubuntu-latest` runner.
 2. Installs Python 3.10.
 3. Installs package dependencies via `pip`.
-4. Executes the full test suite via `pytest`. 
-
-AK
+4. Executes the full test suite via `pytest`.

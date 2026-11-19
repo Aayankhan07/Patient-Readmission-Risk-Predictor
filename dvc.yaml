@@ -1,23 +1,93 @@
 stages:
   prepare:
+    desc: Cohort filters, patient-level split, preprocessing, SMOTE-free train split.
     cmd: python -m src.data.preprocessor
     deps:
       - data/raw/diabetic_data.csv
       - src/data/preprocessor.py
+      - src/data/cohort.py
+      - src/data/splitter.py
+      - src/data/loader.py
+      - src/utils/config.py
+      - params.yaml
     outs:
       - data/processed/
       - models/preprocessor.pkl
-  
+
+  train_baselines:
+    desc: Majority/LR/XGB references, Platt calibration and F-beta threshold policy.
+    cmd: python -m scripts.train_baselines
+    deps:
+      - data/processed/
+      - scripts/train_baselines.py
+      - src/models/classical.py
+      - src/models/calibration.py
+      - src/models/registry.py
+      - src/evaluation/evaluation.py
+      - src/utils/lineage.py
+      - params.yaml
+    outs:
+      - models/serving_metadata.json
+      - models/calibrator.pkl
+
+  evaluate:
+    desc: Patient-grouped cross-validation, bootstrap CIs, calibration, subgroups.
+    cmd: python -m scripts.run_evaluation
+    deps:
+      - data/processed/
+      - scripts/run_evaluation.py
+      - src/data/preprocessor.py
+      - src/data/cohort.py
+      - src/data/splitter.py
+      - src/evaluation/evaluation.py
+      - src/models/calibration.py
+      - src/models/classical.py
+      - params.yaml
+    outs:
+      - reports/
+
+  model_card:
+    desc: Renders docs/MODEL_CARD.md and the governance tables from the reports.
+    cmd: python -m scripts.render_model_card
+    deps:
+      - reports/
+      - models/serving_metadata.json
+      - scripts/render_model_card.py
+    outs:
+      - docs/MODEL_CARD.md
+
   train_classical:
+    desc: Legacy full model sweep (LR/RF/XGB/Stacking) for comparison studies.
     cmd: python -m scripts.train_all --model-type classical
     deps:
       - data/processed/
+      - scripts/train_all.py
       - src/models/classical.py
-    outs:
-      - mlruns/
-  
+      - src/models/registry.py
+      - src/models/tuner.py
+      - src/evaluation/metrics.py
+      - src/data/loader.py
+      - src/data/preprocessor.py
+      - src/data/splitter.py
+      - src/utils/config.py
+      - params.yaml
+    # MLflow lives in mlruns/, which is a gitignored tracking store, not a
+    # reproducible artifact. Metrics that matter are captured in reports/.
+    outs: []
+
   train_ann:
+    desc: Keras ANN experiment; declared outputs so the stage is reproducible.
     cmd: python -m scripts.train_all --model-type ann
     deps:
       - data/processed/
+      - scripts/train_all.py
       - src/models/ann.py
+      - src/models/registry.py
+      - src/evaluation/metrics.py
+      - src/data/loader.py
+      - src/data/preprocessor.py
+      - src/data/splitter.py
+      - src/utils/config.py
+      - params.yaml
+    outs:
+      - models/best_ann.keras

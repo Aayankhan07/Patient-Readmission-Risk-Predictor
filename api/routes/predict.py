@@ -143,4 +143,6 @@ def predict_readmission(patient: PatientInput, background_tasks: BackgroundTasks
         risk_tier=get_risk_tier(score),
         model_version=model_state.model_version,
         inference_ms=round(inference_ms, 2),
+        threshold=model_state.threshold,
+        calibrated=model_state.calibrator is not None,
     )

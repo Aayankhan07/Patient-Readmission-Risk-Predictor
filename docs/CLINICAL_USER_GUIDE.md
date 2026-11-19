@@ -6,10 +6,10 @@ This user guide provides instructions for hospital clinicians, care coordinators
 
 ## 1. Executive Summary & Purpose
 
-The PRRP platform is a clinical decision support tool designed to assist healthcare providers in identifying diabetic patients at high risk of hospital readmission within 30 days of discharge.
+The PRRP platform is a clinical decision-support tool designed to assist healthcare providers in identifying diabetic patients at elevated risk of hospital readmission within 30 days of discharge.
 
 > [!IMPORTANT]
-> **Clinical Disclaimer**: PRRP is intended to augment clinical judgment, not replace it. All predictions should be evaluated alongside full patient clinical charts and physician assessments.
+> **Clinical disclaimer:** PRRP is a decision-support assistant, not a standalone clinical decision. It is intended to augment clinical judgment, not replace it. All predictions should be evaluated alongside the full patient chart and the clinician's own assessment. Risk tiers are tool thresholds, not clinical orders.
 
 ---
 
@@ -17,15 +17,17 @@ The PRRP platform is a clinical decision support tool designed to assist healthc
 
 Access the Streamlit Dashboard by navigating to `http://localhost:8501` in your web browser.
 
-The interface is organized into five specialized tabs:
+The interface is organized into five pages, selected from the sidebar:
 
 ```
- ┌─────────────────────────────────────────────────────────────────────────────────────────┐
- │                           PRRP CLINICIAN DASHBOARD                                       │
- ├───────────────────┬───────────────────┬───────────────────┬─────────────┬───────────────┤
- │ 🎯 Single Patient │ 💡 Explainability │ 📦 Bulk Batch CSV │ 📈 Model    │ 📋 Audit      │
- │    Risk Scoring   │    (SHAP & LIME)  │    Assessment     │ Leaderboard │ Compliance Log│
- └───────────────────┴───────────────────┴───────────────────┴─────────────┴───────────────┘
+PRRP CLINICIAN DASHBOARD
+├── 1. Score Patient          single-patient risk card, calibration scale,
+│                             what-if sandbox, SHAP chart and LIME panel
+├── 2. Bulk Upload            CSV validation, per-row scoring, cohort summary,
+│                             downloadable scored roster, high-risk alert
+├── 3. Model Comparison       champion leaderboard from MLflow, metrics detail
+├── 4. Fairness & Drift       subgroup audit (static JSON) + Evidently report
+└── 5. About                  methodology and decision-support disclaimer
 ```
 
 ---
@@ -44,15 +46,15 @@ Allows clinicians to evaluate readmission risk for an individual patient prior t
    * The dashboard queries the FastAPI backend and displays a real-time risk score ($0.0\% - 100.0\%$).
 3. **Interpret the Risk Gauge Dial**:
 
-| Risk Tier | Score Range | Color Code | Clinical Action Recommendation |
-| :--- | :---: | :---: | :--- |
-| **Low Risk** | $< 35\%$ | 🟢 Teal | Standard discharge instructions and routine follow-up. |
-| **Medium Risk** | $35\% - 65\%$ | 🟡 Amber | Scheduled primary care follow-up within 7 days & med reconciliation. |
-| **High Risk** | $> 65\%$ | 🔴 Red | Priority transition care plan: home health nurse visit, post-discharge telehealth call within 48h, and intensive pharmacist medication review. |
+| Risk tier | Score range | Color | What it means |
+| :--- | :--- | :--- | :--- |
+| Low risk | below 35% | Teal | Lower estimated readmission probability. Standard discharge instructions and routine follow-up are usually appropriate. |
+| Medium risk | 35% to 65% | Amber | Moderate estimated readmission probability. Consider scheduled primary care follow-up within 7 days and medication reconciliation. |
+| High risk | above 65% | Red | Higher estimated readmission probability. Consider a priority transition care plan, such as a home health nurse visit, a post-discharge telehealth call within 48 hours, and a pharmacist medication review. |
 
 ---
 
-### 💡 Tab 2: Explainable AI Diagnostics (SHAP & LIME)
+### 💡 Inside Tab 1: Explainable AI Diagnostics (SHAP & LIME)
 
 Provides transparent insight into *why* the model assigned a specific risk score to a patient.
 
@@ -64,7 +66,7 @@ Provides transparent insight into *why* the model assigned a specific risk score
 
 ---
 
-### 📦 Tab 3: Bulk Batch CSV Assessment
+### 📦 Tab 2: Bulk Upload (Batch CSV Assessment)
 
 Designed for discharge planning teams managing morning discharge rosters across hospital wards.
 
@@ -75,7 +77,7 @@ Designed for discharge planning teams managing morning discharge rosters across 
 
 ---
 
-### 📈 Tab 4: Model Leaderboard & Governance
+### 📈 Tab 3: Model Comparison (Leaderboard & Methodology)
 
 Presents transparency into the underlying machine learning models currently deployed.
 
@@ -84,9 +86,18 @@ Presents transparency into the underlying machine learning models currently depl
 
 ---
 
-### 📋 Tab 5: Audit & Compliance Log
+### ⚖️ Tab 4: Fairness & Drift Monitoring
 
-Maintains regulatory audit compliance for hospital quality oversight committees.
+Reads precomputed compliance artifacts produced by offline scripts; it does not run them.
 
-* **Real-time Query Table**: Displays timestamped logs of every patient risk score calculated on the system.
-* **Search & Filter**: Filter audit records by Risk Tier (`high`, `medium`, `low`) or search by Patient ID.
+* **Subgroup Fairness**: Displays race and gender slices (accuracy, ROC-AUC, selection rate, demographic parity ratio) with sample counts and inline reliability warnings when a subgroup is too small to be meaningful.
+* **Data & Prediction Drift**: Renders the Evidently HTML report (`dashboard/drift_report.html`) produced by `python scripts/detect_drift.py`.
+
+> [!NOTE]
+> The audit log written by the API (`data/audit_logs.db`) currently has **no dashboard view**. A read-only audit page with search and filtering is planned; see `PROJECT_REVIEW.md` §10.
+
+---
+
+### ℹ️ Tab 5: About
+
+Summarises the modelling approach, the decision-support disclaimer, and the fact that predictions are computed statelessly.

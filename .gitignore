@@ -157,9 +157,14 @@ desktop.ini
 mlflow.db
 mlflow.db-journal
 
-# Ignore local datasets (DVC tracks raw datasets, processed splits shouldn't be checked in)
-/data/raw/
+# Local datasets: DVC tracks the raw dataset, processed splits are derived
+/data/raw/*
+!/data/raw/*.dvc
 /data/processed/
+
+# Audit log database (generated at runtime by the API; contains hashed prediction records)
+data/audit_logs.db
+data/audit_logs.db-journal
 
 # Ignore serialized models and preprocessors in the root models folder
 /models/
@@ -176,16 +181,9 @@ temp_plots/
 * (5).*
 * (Conflict)*
 
-/mlruns
-
-# Audit logs & SQLite databases
-*.db
-*.db-journal
-data/*.db
-
 # Scratch & temporary workspace files
 scratch/
 temp_plots/
 dashboard/*_report.html
 *.html_report
-
+.trash/

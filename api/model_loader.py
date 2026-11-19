@@ -1,10 +1,10 @@
+import json
 import os
 
 import joblib
 import mlflow
 import numpy as np
 import pandas as pd
-import redis
 from mlflow.tracking import MlflowClient
 
 from src.data.loader import generate_synthetic_data
@@ -26,6 +26,20 @@ class ModelState:
         self.predictions_store = {}
         self.redis_client = None
         self.use_redis = False
+        self._redis_imported = False
+        # Serving metadata written by scripts/train_baselines.py: the calibrated
+        # threshold and the lineage of the champion.
+        self.calibrator = None
+        self.threshold = 0.5
+        self.serving_metadata = {}
+        self.dataset_sha256 = None
+
+    def _get_redis(self):
+        """Lazily import redis so the module can be imported without redis installed."""
+        import redis
+
+        self._redis_imported = True
+        return redis
 
     def store_prediction(self, patient_id: str, preprocessed_df: pd.DataFrame) -> None:
         """Caches preprocessed features in Redis or falls back to in-memory dict."""
@@ -52,10 +66,12 @@ class ModelState:
 
     def load(self) -> None:
         """Loads preprocessor, background dataset, and champion model, training fallbacks if needed."""
-        # Initialize Redis Cache Connection
+        # Initialize Redis Cache Connection (lazy import so the module loads without redis)
         redis_host = os.environ.get("REDIS_HOST", "localhost")
         try:
-            self.redis_client = redis.Redis(
+            import redis as _redis
+
+            self.redis_client = _redis.Redis(
                 host=redis_host,
                 port=6379,
                 db=0,
@@ -85,6 +101,26 @@ class ModelState:
             os.makedirs(os.path.dirname(PREPROCESSOR_PATH), exist_ok=True)
             joblib.dump(preprocessor, PREPROCESSOR_PATH)
             self.preprocessor = preprocessor
+
+        # 1b. Load the calibrator and decision threshold for the champion.
+        metadata_path = os.path.join(os.path.dirname(PREPROCESSOR_PATH), "serving_metadata.json")
+        if os.path.exists(metadata_path):
+            try:
+                with open(metadata_path, encoding="utf-8") as handle:
+                    self.serving_metadata = json.load(handle)
+                self.threshold = float(self.serving_metadata.get("threshold", 0.5))
+                self.dataset_sha256 = self.serving_metadata.get("lineage", {}).get(
+                    "dataset_sha256",
+                )
+            except Exception:
+                self.serving_metadata = {}
+
+        calibrator_path = os.path.join(os.path.dirname(PREPROCESSOR_PATH), "calibrator.pkl")
+        if os.path.exists(calibrator_path):
+            try:
+                self.calibrator = joblib.load(calibrator_path)
+            except Exception:
+                self.calibrator = None
 
         # 2. Setup Background Dataset
         processed_train_path = os.path.join(
@@ -220,7 +256,11 @@ class ModelState:
             self.loaded = True
 
     def predict_proba(self, df_preprocessed) -> float:
-        """Runs inference on the preprocessed DataFrame and returns the class 1 probability."""
+        """Runs inference and returns the calibrated class-1 probability.
+
+        The calibrator is fitted on held-out validation rows, so the returned
+        probability can be compared with the stored decision threshold.
+        """
         if self.model_type == "ann":
             vals = (
                 df_preprocessed.values
@@ -228,13 +268,22 @@ class ModelState:
                 else df_preprocessed
             )
             pred_arr = self.model.predict(vals.astype(np.float32), verbose=0)
-            return float(pred_arr[0][0])
-        if hasattr(self.model, "predict_proba"):
+            raw = float(pred_arr[0][0])
+        elif hasattr(self.model, "predict_proba"):
             pred_proba = self.model.predict_proba(df_preprocessed)
             if len(pred_proba.shape) > 1 and pred_proba.shape[1] > 1:
-                return float(pred_proba[:, 1][0])
-            return float(pred_proba[0])
-        return float(self.model.predict(df_preprocessed)[0])
+                raw = float(pred_proba[:, 1][0])
+            else:
+                raw = float(pred_proba[0])
+        else:
+            raw = float(self.model.predict(df_preprocessed)[0])
+
+        if self.calibrator is not None:
+            try:
+                return float(np.clip(self.calibrator.transform([raw])[0], 0.0, 1.0))
+            except Exception:
+                return raw
+        return raw
 
 
 model_state = ModelState()

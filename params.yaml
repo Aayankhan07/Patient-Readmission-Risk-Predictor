@@ -1,9 +1,22 @@
 data:
   raw_path: "data/raw/diabetic_data.csv"
   processed_dir: "data/processed"
+  reports_dir: "reports"
   test_size: 0.15
   val_size: 0.15
   random_state: 42
+  # Patient-level grouping: encounters are split by patient, never by row.
+  group_column: "patient_nbr"
+  # Encounters that ended in hospice / death cannot be readmitted.
+  exclude_discharge_disposition_ids: [11, 19, 20, 21]
+  exclude_gender: ["Unknown/Invalid"]
+  # Raw diagnosis codes are grouped into ICD-9 chapters (see src/data/cohort.py).
+  group_diagnosis_codes: true
+  max_missing_fraction: 0.40
+  # One-hot columns supported by fewer than this fraction of training encounters
+  # are dropped: they carry no learnable signal and make the score depend on
+  # which rare rows happened to land in each split.
+  min_category_support: 0.001
 
 models:
   logistic_regression:
@@ -11,16 +24,16 @@ models:
     solver: "lbfgs"
     max_iter: 1000
     random_state: 42
-  
+
   svm:
     probability: true
     gamma: "scale"
     random_state: 42
-  
+
   random_forest:
     random_state: 42
     n_jobs: -1
-  
+
   xgboost:
     eval_metric: "aucpr"
     random_state: 42
@@ -40,3 +53,18 @@ ann:
     patience_early_stopping: 10
     patience_lr_plateau: 5
     lr_factor: 0.5
+
+evaluation:
+  folds: 5
+  repeats: 1
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+  # Probability calibration fitted on the validation split. Platt scaling is the
+  # default: isotonic needs far more validation data than 15k rows to be stable
+  # at the top of the score distribution, where the decision threshold sits.
+  calibration_method: "sigmoid"
+  # Threshold policy: maximise recall subject to a precision floor of
+  # max(min_precision, precision_lift x prevalence). See select_threshold.
+  threshold:
+    min_precision: 0.20
+    precision_lift: 2.0
