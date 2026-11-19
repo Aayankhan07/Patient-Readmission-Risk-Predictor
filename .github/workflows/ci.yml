@@ -6,9 +6,16 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  python:
     runs-on: ubuntu-latest
+    env:
+      MLFLOW_ALLOW_FILE_STORE: "true"
+      PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
 
@@ -22,11 +29,75 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Ruff Lint check
+      - name: Lint
         run: ruff check .
 
-      - name: Run Ruff Format check
-        run: ruff format --check .
+      # Coverage ratchet: src/ is at 58% today. The target is 80%; the gate sits
+      # just under the current number so a regression fails CI, and is raised as
+      # preprocessor, explainability and tuner tests land.
+      - name: Tests with coverage gate
+        run: pytest tests/ -q --cov=src --cov-report=term-missing --cov-fail-under=55
 
-      - name: Run tests
-        run: pytest tests/ -v
+      - name: Fairness gate
+        run: python -m scripts.check_fairness_gate
+
+      - name: DVC pipeline is reproducible from the committed DAG
+        run: |
+          pip install dvc
+          dvc repro --dry
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  images:
+    runs-on: ubuntu-latest
+    needs: python
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API image
+        run: docker build -f docker/Dockerfile.api -t prrp-api:ci .
+
+      - name: Build web image
+        run: docker build -f docker/Dockerfile.web -t prrp-web:ci .
+
+      - name: Scan API image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: prrp-api:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+
+      - name: Scan web image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: prrp-web:ci
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL

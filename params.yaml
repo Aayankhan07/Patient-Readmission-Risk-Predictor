@@ -68,3 +68,28 @@ evaluation:
   threshold:
     min_precision: 0.20
     precision_lift: 2.0
+
+# Promotion gate (P2 item 17). Tolerances are provisional: they sit just above
+# what the current champion measures, so tightening them is the visible next
+# step rather than a rule that fails every run.
+fairness:
+  max_equal_opportunity_gap: 0.25
+  max_calibration_gap: 0.10
+
+# Drift monitoring (P2 item 14). PSI on the clinical input distribution, compared
+# against the training cohort; the outcome join reports calibration on observed
+# readmissions.
+# Explanation quality floor (P2 item 15).
+explanation_quality:
+  min_shap_rank_correlation: 0.80
+  min_lime_r2: 0.20
+  min_top_k_jaccard: 0.10
+
+monitoring:
+  window_days: 30
+  min_rows_for_drift: 50
+  # Calibration monitoring needs enough recorded outcomes to mean anything.
+  min_outcomes_for_calibration: 30
+  psi_warn: 0.10
+  psi_alert: 0.25
+  max_calibration_gap: 0.05

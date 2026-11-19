@@ -1,6 +1,6 @@
 # 🩺 Clinical User Guide & Dashboard Manual
 
-This user guide provides instructions for hospital clinicians, care coordinators, and discharge planners using the **Patient Readmission Risk Predictor (PRRP)** Streamlit dashboard.
+This user guide provides instructions for hospital clinicians, care coordinators, and discharge planners using the **Patient Readmission Risk Predictor (PRRP)** web frontend (`web/`, Next.js).
 
 ---
 
@@ -91,10 +91,10 @@ Presents transparency into the underlying machine learning models currently depl
 Reads precomputed compliance artifacts produced by offline scripts; it does not run them.
 
 * **Subgroup Fairness**: Displays race and gender slices (accuracy, ROC-AUC, selection rate, demographic parity ratio) with sample counts and inline reliability warnings when a subgroup is too small to be meaningful.
-* **Data & Prediction Drift**: Renders the Evidently HTML report (`dashboard/drift_report.html`) produced by `python scripts/detect_drift.py`.
+* **Data & Prediction Drift**: Renders the latest drift report (`reports/drift_latest.json`) produced by `python -m scripts.monitor_drift`, including PSI per clinical feature and the outcome-calibration gap.
 
 > [!NOTE]
-> The audit log written by the API (`data/audit_logs.db`) currently has **no dashboard view**. A read-only audit page with search and filtering is planned; see `PROJECT_REVIEW.md` §10.
+> The audit trail is readable at `/audit`: the newest 50 hash-chained events plus chain verification. There is no edit or delete path, and patient references are hashed.
 
 ---
 

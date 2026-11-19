@@ -1,0 +1,25 @@
+{
+  "evaluated_at": "2026-11-19T20:45:40.973739+00:00",
+  "report_path": "reports/eval_fef8c177d5274294a1a0979865ad8315.json",
+  "model": "logistic_regression",
+  "passed": true,
+  "max_eo_gap": 0.20889967637540452,
+  "max_calibration_gap": 0.033128,
+  "eo_tolerance": 0.25,
+  "calibration_tolerance": 0.1,
+  "failures": [],
+  "slices": {
+    "race": {
+      "equal_opportunity_gap": 0.20889967637540452,
+      "max_calibration_gap": 0.033128
+    },
+    "gender": {
+      "equal_opportunity_gap": 0.014854886944648538,
+      "max_calibration_gap": 0.007988
+    },
+    "age": {
+      "equal_opportunity_gap": 0.10827464788732394,
+      "max_calibration_gap": 0.026814
+    }
+  }
+}

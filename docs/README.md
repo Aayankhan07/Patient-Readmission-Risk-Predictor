@@ -18,7 +18,7 @@ Below is the complete map of project documentation available in this directory:
 | 🧠 **[Model Governance & Model Card](MODEL_GOVERNANCE.md)** | Model architectures (Stacking Classifier, XGBoost, ANN), Optuna hyperparameter tuning, MLflow tracking, clinical intended use, and subgroup fairness audits. | ML Scientists, Clinical Compliance Officers |
 | ☁️ **[Deployment Guide](DEPLOYMENT_GUIDE.md)** | Local Docker Compose setup, Terraform IaC (GCP Cloud Run & AWS ECS Fargate), environment configuration, and monitoring. | DevOps, SREs, Cloud Engineers |
 | 💻 **[Development Guide](DEVELOPMENT_GUIDE.md)** | Local dev environment setup, code formatting standards, testing with `pytest`, and CI/CD GitHub Actions workflows. | Software Developers, Contributors |
-| 🩺 **[Clinical User Guide](CLINICAL_USER_GUIDE.md)** | User manual for clinicians and care coordinators to interact with the Streamlit dashboard, interpret SHAP/LIME charts, and upload batch CSVs. | Clinicians, Care Coordinators, Medical Staff |
+| 🩺 **[Clinical User Guide](CLINICAL_USER_GUIDE.md)** | User manual for clinicians and care coordinators using the Next.js frontend: scoring, interpreting SHAP/LIME charts, and batch CSV upload. | Clinicians, Care Coordinators, Medical Staff |
 
 ---
 

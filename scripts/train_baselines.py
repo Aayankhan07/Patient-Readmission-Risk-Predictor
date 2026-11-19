@@ -15,6 +15,7 @@ and writes ``models/serving_metadata.json`` for the API to load.
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 from datetime import datetime, timezone
@@ -29,13 +30,14 @@ import pandas as pd
 
 from src.data.cohort import TARGET_COL
 from src.evaluation.evaluation import full_metric_report
+from src.evaluation.fairness_gate import evaluate_report_gate
 from src.models.calibration import (
     ProbabilityCalibrator,
     select_threshold,
 )
 from src.models.classical import get_logistic_regression, get_xgboost
 from src.models.registry import promote_champion_model
-from src.utils.config import MODEL_DIR, PARAMS, PROCESSED_DATA_DIR
+from src.utils.config import BASE_DIR, MODEL_DIR, PARAMS, PROCESSED_DATA_DIR
 from src.utils.lineage import dataset_fingerprint, git_sha, lineage_tags
 
 CALIBRATOR_PATH = os.path.join(MODEL_DIR, "calibrator.pkl")
@@ -284,6 +286,45 @@ def main() -> None:
         key=lambda r: (r["val_report"]["pr_auc"]["point"], r["selection_score"]),
     )
 
+    # Fairness gate (P2 item 17): the last measured subgroup evidence decides
+    # whether this candidate may be registered. PRRP_ALLOW_GATE_FAILURE exists
+    # only for an explicit, logged exception.
+    gate_payload = None
+    reports = glob.glob(os.path.join(BASE_DIR, "reports", "eval_*.json"))
+    if reports:
+        with open(max(reports, key=os.path.getmtime), encoding="utf-8") as handle:
+            latest_report = json.load(handle)
+        if best["model_name"] in latest_report.get("models", {}):
+            fairness_params = PARAMS.get("fairness", {})
+            gate = evaluate_report_gate(
+                latest_report,
+                best["model_name"],
+                max_eo_gap=float(
+                    fairness_params.get("max_equal_opportunity_gap", 0.25),
+                ),
+                max_calibration_gap=float(
+                    fairness_params.get("max_calibration_gap", 0.10),
+                ),
+            )
+            gate_payload = gate.as_dict()
+            if not gate.passed:
+                print("Fairness gate FAILED:")
+                for failure in gate.failures:
+                    print(f"  - {failure}")
+                if os.environ.get("PRRP_ALLOW_GATE_FAILURE") != "1":
+                    msg = (
+                        "Refusing to register a champion that fails the fairness gate. "
+                        "Set PRRP_ALLOW_GATE_FAILURE=1 only with a recorded exception."
+                    )
+                    raise SystemExit(msg)
+            else:
+                print(
+                    "Fairness gate passed "
+                    f"(max EO gap {gate.max_eo_gap:.3f} <= {gate.eo_tolerance:.3f}, "
+                    f"max calibration gap {gate.max_calibration_gap:.3f} "
+                    f"<= {gate.calibration_tolerance:.3f})",
+                )
+
     joblib.dump(best["calibrator"], CALIBRATOR_PATH)
     metadata = {
         "model_name": best["model_name"],
@@ -305,6 +346,7 @@ def main() -> None:
             "n": best["test_report"]["n"],
             "positives": best["test_report"]["positives"],
         },
+        "fairness_gate": gate_payload,
         "lineage": {**dataset_fingerprint(), "git_sha": git_sha()},
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }

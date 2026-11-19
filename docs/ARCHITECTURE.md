@@ -48,7 +48,7 @@ The PRRP stack runs inside an isolated Docker network (`prrp-network`) orchestra
 
 | Service Name | Port | Description | Technologies |
 | :--- | :--- | :--- | :--- |
-| **Streamlit UI** | `8501` | Interactive dashboard for clinicians to input data, view risk dials, analyze SHAP plots, and review audit logs. | Streamlit, Plotly, Pandas |
+| **Next.js UI** | `3000` | Clinician frontend: scoring, what-if sandbox, SHAP/LIME panels, batch upload, fairness, audit trail. Server-rendered; never calls the API from the browser. | Next.js App Router, React, Vitest |
 | **FastAPI Backend** | `8000` | High-performance REST API handling validation, preprocessing, model inference, XAI jobs, and audit database writes. | FastAPI, Pydantic, Uvicorn, Scikit-Learn |
 | **Redis Cache** | `6379` | In-memory key-value store caching intermediate preprocessed patient data and XAI computation results. | Redis 7 (Alpine) |
 | **MLflow Server** | `5000` | Experiment tracking, model registry, hyperparameter run comparisons, and artifact storage. | MLflow, SQLite/File Store |
@@ -138,4 +138,4 @@ To comply with clinical auditing standards, every invocation of `/predict` trigg
   - `model_version` (Version tag or Git hash)
   - `inference_ms` (Latency in milliseconds)
 
-Audit logs can be reviewed in real-time on the Streamlit dashboard or retrieved via the `/audit/logs` API endpoint.
+Audit events are append-only and hash-chained. They can be reviewed at `/audit` in the frontend, or read from `GET /audit` (newest first) and verified with `GET /audit/verify`.

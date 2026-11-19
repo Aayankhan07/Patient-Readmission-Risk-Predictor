@@ -64,8 +64,8 @@ recall twice as heavily as precision). Full details and the cohort flow are in
 <!-- BEGIN GENERATED PERFORMANCE -->
 ### Generated performance (do not edit)
 
-Source: `reports/eval_a7062543375c466e84c3e159b3ec4884.json`, rendered
-2026-11-19 18:40 UTC.
+Source: `reports/eval_fef8c177d5274294a1a0979865ad8315.json`, rendered
+2026-11-19 20:45 UTC.
 
 | Model | CV PR-AUC (mean ± sd) | Holdout PR-AUC (95% CI) | ROC-AUC (95% CI) | Brier | Recall @ chosen threshold | Precision @ chosen threshold | Threshold |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -102,9 +102,9 @@ Source: `reports/eval_a7062543375c466e84c3e159b3ec4884.json`, rendered
 > [!IMPORTANT]
 > **Clinical disclaimer:** PRRP is a decision-support assistant, not a standalone clinical decision. It is intended to augment clinical judgment, not replace it. Risk tiers are tool thresholds, not clinical orders, and predictions should be evaluated alongside the full patient chart and clinician assessment.
 
-### Risk tiers used in the dashboard
+### Risk tiers used in the frontend
 
-The dashboard translates the model's predicted readmission probability into three bands. These are tool thresholds, not clinical directives:
+The frontend translates the model's predicted readmission probability into three bands. These are tool thresholds, not clinical directives:
 
 | Risk tier | Predicted probability | Dashboard color |
 | :--- | :--- | :--- |
@@ -116,7 +116,7 @@ The dashboard translates the model's predicted readmission probability into thre
 
 ### ⚖️ Subgroup Fairness & Demographic Audit
 
-Evaluating global model performance without demographic slicing can conceal algorithmic bias. `scripts/analyze_fairness.py` computes subgroup metrics with a sample-size reliability gate and writes `data/fairness_metrics.json`; the dashboard renders that file on its **Fairness & Drift** page.
+Evaluating global model performance without demographic slicing can conceal algorithmic bias. `src/evaluation/evaluation.py` computes subgroup metrics with a sample-size reliability floor inside the main evaluation report, and `scripts/check_fairness_gate.py` enforces tolerances on them. The **Fairness & Drift** page renders those API-sourced numbers.
 
 **Current state (measured on the real cohort).** `scripts/run_evaluation.py` now reports subgroup performance on the 14,955-encounter holdout, with a reliability floor of 30 patients / 10 positives per group. Full tables are in [MODEL_CARD.md](MODEL_CARD.md) §4. The headline finding is **not** a clean bill of health: the equal-opportunity gap (max−min recall across reliable groups) is **0.206 for race**, **0.185 for age band**, and **0.032 for gender**. The "Unknown race" slice (n=322) has the weakest recall (0.050) and PR-AUC (0.060), and Hispanic patients (n=313) sit at recall 0.130 versus 0.256 for African American patients.
 

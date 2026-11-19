@@ -201,6 +201,19 @@ def subgroup_report(
             "prevalence": round(positives / n, 6) if n else 0.0,
             "reliable": bool(n >= min_n and positives >= 10),
         }
+        if n:
+            # Calibration by group: if the model says 20% for a group that is
+            # readmitted 10% of the time, the score is misleading for them even
+            # when ranking quality looks fine.
+            mean_predicted = float(np.mean(y_prob[mask]))
+            observed = float(positives / n)
+            entry["mean_predicted"] = round(mean_predicted, 6)
+            entry["observed_rate"] = round(observed, 6)
+            entry["calibration_gap"] = round(abs(mean_predicted - observed), 6)
+        else:
+            entry["mean_predicted"] = None
+            entry["observed_rate"] = None
+            entry["calibration_gap"] = None
         if n and positives and positives < n:
             entry["pr_auc"] = bootstrap_ci(
                 y_true[mask],
@@ -219,6 +232,18 @@ def subgroup_report(
             entry["operating_point"] = None
         out[value] = entry
     return out
+
+
+def max_calibration_gap(subgroups: dict) -> float | None:
+    """Largest |mean predicted - observed rate| across reliable subgroups."""
+    gaps = [
+        entry["calibration_gap"]
+        for entry in subgroups.values()
+        if entry.get("reliable") and entry.get("calibration_gap") is not None
+    ]
+    if not gaps:
+        return None
+    return float(max(gaps))
 
 
 def equal_opportunity_gap(subgroups: dict) -> float | None:

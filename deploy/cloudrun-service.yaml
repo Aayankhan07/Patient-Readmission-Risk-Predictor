@@ -1,0 +1,95 @@
+# Reviewed single-service deployment (P2 item 19).
+#
+# This replaces the aspirational Terraform sketch in terraform/: one service,
+# one image, secrets from Secret Manager, a private (IAM-invoked) endpoint, and
+# probes that match the API's real liveness/readiness split.
+#
+#   gcloud run services replace deploy/cloudrun-service.yaml --region=europe-west1
+#   gcloud run services update-traffic prrp-api --to-latest --region=europe-west1
+#
+# Rollback is a traffic shift back to the previous revision:
+#   gcloud run revisions list --service=prrp-api --region=europe-west1
+#   gcloud run services update-traffic prrp-api --to-revisions=<REV>=100 --region=europe-west1
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: prrp-api
+  labels:
+    cloud.googleapis.com/location: europe-west1
+  annotations:
+    run.googleapis.com/ingress: internal-and-cloud-load-balancing
+spec:
+  template:
+    metadata:
+      annotations:
+        # Private invoker: only callers with roles/run.invoker can reach it.
+        run.googleapis.com/invoker-iam-disabled: "false"
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "10"
+        run.googleapis.com/cpu-throttling: "true"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      containerConcurrency: 40
+      timeoutSeconds: 60
+      serviceAccountName: prrp-api@PROJECT_ID.iam.gserviceaccount.com
+      containers:
+        - name: api
+          image: europe-west1-docker.pkg.dev/PROJECT_ID/prrp/api:IMAGE_TAG
+          ports:
+            - name: http1
+              containerPort: 8000
+          resources:
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          env:
+            - name: ENVIRONMENT
+              value: production
+            - name: AUTH_MODE
+              value: jwt
+            - name: JWT_AUDIENCE
+              value: prrp
+            - name: ALLOWED_ORIGINS
+              value: https://prrp.example.com
+            - name: MLFLOW_TRACKING_URI
+              value: http://mlflow.internal:5000
+            - name: REDIS_HOST
+              value: redis.internal
+            - name: AUDIT_DB_PATH
+              value: /data/audit_logs.db
+            # Secrets are mounted from Secret Manager, never baked into the image.
+            - name: JWT_ISSUER
+              valueFrom:
+                secretKeyRef:
+                  name: prrp-jwt-issuer
+                  key: latest
+            - name: JWKS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: prrp-jwks-url
+                  key: latest
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: audit-store
+              mountPath: /data
+      volumes:
+        - name: audit-store
+          emptyDir: {}   # replace with a Filestore/NFS volume in production

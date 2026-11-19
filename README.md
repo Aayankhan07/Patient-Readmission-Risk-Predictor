@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Aayankhan07/Patient-Readmission-Risk-Predictor/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayankhan07/Patient-Readmission-Risk-Predictor/actions/workflows/ci.yml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
-[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit)](https://streamlit.io)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat&logo=nextdotjs)](https://nextjs.org)
 [![DVC](https://img.shields.io/badge/DVC-9CF?style=flat&logo=data-version-control)](https://dvc.org)
 [![MLflow](https://img.shields.io/badge/MLflow-0194E2?style=flat&logo=mlflow)](https://mlflow.org)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat&logo=python)](https://www.python.org)
@@ -24,7 +24,7 @@
 
 🏥 **Patient Readmission Risk Predictor (PRRP)** is an end-to-end Machine Learning platform designed to predict the likelihood of diabetic patients being readmitted to the hospital within 30 days of discharge. 
 
-The platform implements a comparative model selection process between a classical ML family (Logistic Regression, Random Forest, XGBoost, and the Stacking Classifier ensemble) and a deep learning artificial neural network (ANN). Runs, parameters, artifacts, and metrics are tracked via **MLflow**, data pipelines are orchestrated using **DVC**, explanation payloads (SHAP & LIME) are handled asynchronously via a **FastAPI** backend with a **Redis** cache layer, and audit assessments are logged in a compliance **SQLite** database. These results are served dynamically to a modern Streamlit dashboard.
+The platform implements a comparative model selection process between a classical ML family (Logistic Regression, Random Forest, XGBoost, and the Stacking Classifier ensemble) and a deep learning artificial neural network (ANN). Runs, parameters, artifacts, and metrics are tracked via **MLflow**, data pipelines are orchestrated using **DVC**, explanation payloads (SHAP & LIME) are handled asynchronously via a **FastAPI** backend with a **Redis** cache layer, and audit assessments are logged in a compliance **SQLite** database. These results are served by a Next.js clinician frontend that reads only the API contract.
 
 ---
 
@@ -126,16 +126,16 @@ When the FastAPI server starts, its lifecycle manager (`lifespan`) initializes a
 │   ├── utils/                 # Logging and compliance utilities (audit.py)
 │   ├── main.py                # FastAPI entrypoint and lifespan management
 │   └── model_loader.py        # ModelState singleton, Redis client & MLflow loading fallback logic
-├── dashboard/                 # Streamlit clinician frontend
-│   ├── components/            # UI components (sidebar, risk card, charts, leaderboard)
-│   ├── styles.py              # Clinical visual theme and CSS overrides
-│   └── app.py                 # Streamlit main multi-tab dashboard entrypoint
+├── web/                       # Next.js clinician frontend (App Router)
+│   ├── app/                   # score, bulk, models, fairness, audit and about routes
+│   ├── components/            # Panels, tables, charts, navigation
+│   └── lib/                   # Contract types, server-side API client, CSV validation
 ├── data/                      # Dataset repository
 │   ├── raw/                   # Raw input clinical CSV
-│   └── processed/             # Preprocessed stratified training splits (SMOTE applied)
+│   └── processed/             # Patient-level splits, natural prevalence (no SMOTE)
 ├── docker/                    # Containerization assets
 │   ├── Dockerfile.api         # FastAPI container
-│   ├── Dockerfile.dashboard   # Streamlit container
+│   ├── Dockerfile.web         # Next.js container
 │   └── Dockerfile.mlflow      # MLflow server container
 ├── docs/                      # Comprehensive documentation hub (Architecture, API, Pipeline, Models, Deployment)
 ├── models/                    # Serialized local preprocessor models
@@ -213,12 +213,12 @@ Parameters are controlled globally from [params.yaml](params.yaml). You can twea
 ## 5. Running the Serving Architecture
 
 ### 5.1 Run with Docker Compose (Recommended)
-Build and spin up Redis, MLflow, FastAPI, and Streamlit dashboard services within a virtual network using:
+Build and spin up Redis, MLflow, FastAPI and the Next.js frontend within a virtual network using:
 ```bash
 docker compose up --build
 ```
+* **Clinician UI (Next.js)**: `http://localhost:3000`
 * **FastAPI Docs UI**: `http://localhost:8000/docs`
-* **Streamlit Dashboard UI**: `http://localhost:8501`
 * **MLflow Tracking UI**: `http://localhost:5000`
 * **Redis Caching Container**: `localhost:6379` (Internal service port)
 
@@ -234,9 +234,9 @@ If you prefer running services directly on your host:
    ```bash
    uvicorn api.main:app --host 0.0.0.0 --port 8000
    ```
-4. **Start Streamlit Clinician Dashboard:**
+4. **Start the clinician UI:**
    ```bash
-   streamlit run dashboard/app.py --server.port=8501
+   cd web && npm install && PRRP_API_URL=http://127.0.0.1:8000 npm run dev
    ```
 
 ---
@@ -251,7 +251,10 @@ Validates model status, preprocessor status, and system health.
     "status": "ok",
     "model_loaded": true,
     "preprocessor_loaded": true,
-    "version": "1.0.0"
+    "auth_mode": "disabled",
+    "registry_version": "13",
+    "model_version": "xgboost@f235bc50",
+    "cache": { "backend": "memory", "size": 0 }
   }
   ```
 
@@ -318,29 +321,9 @@ Retrieves background-calculated LIME and SHAP visual explanations from the Redis
 
 ---
 
-## 7. Streamlit Clinician Dashboard Features
+## 7. Clinician frontend (`web/`)
 
-The dashboard provides a premium medical decision support workspace:
-1. **Score Patient Tab**:
-   * Renders real-time demographic and diagnostic inputs via sliders and dropdowns.
-   * Renders a clean **Risk Assessment Card** detailing probability, tier bounds, and latency.
-   * Includes a **What-If Risk Sandbox** allowing clinicians to interactively alter variables (e.g. adjust medication levels) and see risk score impacts immediately.
-   * Displays an interactive **SHAP Feature Contribution Plot** showing individual feature weights driving the current risk score.
-   * Embeds an interactive **LIME Explanation HTML frame** indicating local decision boundary approximations.
-2. **Bulk CSV Upload Tab**:
-   * Accepts multiple patient profiles in a CSV formatted file.
-   * Validates dataset formatting and handles missing values.
-   * Evaluates records asynchronously and generates a downloadable scored dataset with `Risk Score` and `Risk Tier`.
-   * Integrates an interactive Plotly analytics dashboard (pie charts, distributions, high-risk patient lists) for cohort analysis.
-3. **Model Comparison Tab**:
-   * Fetches the run leaderboard from MLflow and displays a comparative metrics table.
-   * Outlines relative metrics (PR-AUC, ROC-AUC, F1, Accuracy) of all trained runs to assist in clinical audits.
-
----
-
-### Next.js frontend (`web/`)
-
-The Streamlit dashboard is being replaced by a Next.js app in [`web/`](web/README.md), which reads the same FastAPI contract and keeps every number API-sourced:
+The Next.js app in [`web/`](web/README.md) reads the FastAPI contract and keeps every number API-sourced:
 
 ```bash
 source venv/Scripts/activate
@@ -350,20 +333,30 @@ cd web && npm install
 PRRP_API_URL=http://127.0.0.1:8000 npm run dev       # terminal 2 → http://localhost:3000
 ```
 
-The browser never calls FastAPI directly: server components and same-origin `/api/*` route handlers proxy it, and `PRRP_API_URL` stays server-side. `web/lib/schema.ts` is generated from `/openapi.json` (`npm run sync:contract`), so a schema change fails the typecheck instead of the page. Streamlit remains the default demo until the cutover (blocked on auth and the batch endpoint).
+The browser never calls FastAPI directly: server components and same-origin `/api/*` route handlers proxy it, and `PRRP_API_URL` stays server-side. `web/lib/schema.ts` is generated from `/openapi.json` (`npm run sync:contract`), so a schema change fails the typecheck instead of the page.
+
+Pages:
+
+1. **Score (`/score`)** — clinical inputs, a risk card with the served threshold shown separate from the presentation bands, a what-if sandbox, and the SHAP/LIME panels fetched from `/explain/{id}`.
+2. **Bulk (`/bulk`)** — CSV upload validated server-side, then scored by `POST /predict/batch`; per-row failures are reported by line number and the scored CSV is downloadable.
+3. **Models (`/models`)** — leaderboard from `/models`, with the champion and its provenance tags.
+4. **Fairness & Drift (`/fairness`)** — subgroup metrics and the drift report, including the reliability floor and the calibration gap.
+5. **Audit trail (`/audit`)** — newest 50 hash-chained events plus chain verification.
+6. **About (`/about`)** — intended use, limitations and the model card summary.
+
+Set `AUTH_REQUIRED=1` to gate every page behind `/signin`; the session token is kept in an httpOnly cookie and forwarded to FastAPI as a bearer credential.
 
 ---
 
 ## 8. Run Unit Tests & CI/CD
 
-Verify the test suite (preprocessor scaling, prediction logic, metrics calculations, and API contracts) directly inside the container by executing:
 ```bash
-docker compose exec api pytest tests/ -v
+pytest tests/ -q                      # API, auth, audit, batch, evaluation, gate
+cd web && npm test && npm run typecheck
 ```
 
 ### GitHub Actions CI Workflow
-The repository utilizes a CI workflow located at [.github/workflows/ci.yml](.github/workflows/ci.yml) that automatically runs on every push and pull request to the `main` branch. The job performs the following:
-1. Spins up an `ubuntu-latest` runner.
-2. Installs Python 3.10.
-3. Installs package dependencies via `pip`.
-4. Executes the full test suite via `pytest`.
+The workflow at [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `main`:
+1. **python** — install, `ruff check`, `pytest` with a coverage gate, `scripts.check_fairness_gate`, and `dvc repro --dry`.
+2. **web** — `npm ci`, typecheck, unit tests, production build.
+3. **images** — builds the API and web images and fails on HIGH/CRITICAL Trivy findings.

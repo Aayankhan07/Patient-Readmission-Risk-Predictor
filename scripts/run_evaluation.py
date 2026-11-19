@@ -33,8 +33,10 @@ from src.evaluation.evaluation import (
     cross_validate,
     equal_opportunity_gap,
     full_metric_report,
+    max_calibration_gap,
     subgroup_report,
 )
+from src.evaluation.lace import lace_report
 from src.models.calibration import ProbabilityCalibrator, select_threshold
 from src.models.classical import get_logistic_regression, get_xgboost
 from src.utils.config import BASE_DIR, PARAMS
@@ -160,6 +162,7 @@ def evaluate_model(name: str, train, test, folds: int, repeats: int, min_precisi
             holdout_subgroups[column] = {
                 "groups": groups,
                 "equal_opportunity_gap": equal_opportunity_gap(groups),
+                "max_calibration_gap": max_calibration_gap(groups),
                 "reliable_groups": sum(1 for g in groups.values() if g["reliable"]),
             }
 
@@ -169,6 +172,7 @@ def evaluate_model(name: str, train, test, folds: int, repeats: int, min_precisi
         "threshold": threshold_info,
         "holdout": holdout,
         "holdout_subgroups": holdout_subgroups,
+        "bedside_baseline": lace_report(test, test[TARGET_COL]),
         "test_predictions": p_test,
     }
 
@@ -225,6 +229,9 @@ def main() -> None:
         "models": results,
         "baselines": {
             "prevalence_reference_pr_auc": round(cohort_report.positive_rate, 6),
+            # Bedside reference point (P2 item 16): LACE on the same holdout
+            # patients. Identical across models, so it is reported once.
+            "lace": next(iter(results.values()))["bedside_baseline"],
         },
     }
 

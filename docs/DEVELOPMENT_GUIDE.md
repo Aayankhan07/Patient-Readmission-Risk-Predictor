@@ -43,7 +43,7 @@ Patient-Readmission-Risk-Predictor/
 │   ├── utils/             # Helper utilities (audit logging)
 │   ├── main.py            # FastAPI entry point & lifespan manager
 │   └── model_loader.py    # Singleton ModelState & fallback resolver
-├── dashboard/             # Streamlit clinician UI application
+├── web/                   # Next.js clinician UI application
 │   └── app.py             # Main Streamlit layout & interactive components
 ├── data/                  # Local data storage (raw, processed, audit logs)
 ├── docs/                  # Project documentation hub
@@ -70,7 +70,7 @@ PRRP adheres to PEP 8 standards enforced via automated linting and formatting to
 
 ```bash
 # Format code using Black
-black src/ api/ dashboard/ tests/
+ruff format src/ api/ tests/
 
 # Run Ruff linter
 ruff check .

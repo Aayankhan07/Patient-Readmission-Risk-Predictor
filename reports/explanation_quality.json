@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-11-19T20:26:47.844025+00:00",
+  "patients_evaluated": 20,
+  "top_k": 5,
+  "shap": {
+    "mean_rank_correlation": 1.0,
+    "per_patient_median": 0.9552,
+    "method": "mean |SHAP| across two background samples with different seeds"
+  },
+  "lime": {
+    "mean_local_r2": 0.6317,
+    "patients": 10
+  },
+  "top_k_agreement": {
+    "mean_jaccard": 0.3214,
+    "note": "SHAP and LIME answer different questions; low overlap is expected, and is reported rather than tuned away."
+  },
+  "thresholds": {
+    "min_shap_rank_correlation": 0.8,
+    "min_lime_r2": 0.2,
+    "min_top_k_jaccard": 0.1
+  },
+  "passed": true
+}

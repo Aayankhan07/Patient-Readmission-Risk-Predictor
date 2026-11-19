@@ -60,6 +60,28 @@ stages:
     # has no outs and therefore always re-renders from the reports above.
     outs: []
 
+  fairness_gate:
+    desc: Promotion gate over the committed evaluation report's subgroup metrics.
+    cmd: python -m scripts.check_fairness_gate
+    deps:
+      - reports/
+      - scripts/check_fairness_gate.py
+      - src/evaluation/fairness_gate.py
+      - params.yaml
+    # The gate report is reviewed in git alongside the evaluation it judges.
+    outs: []
+
+  explanation_quality:
+    desc: SHAP stability, LIME fidelity and SHAP/LIME agreement on held-out patients.
+    cmd: python -m scripts.evaluate_explanations --patients 20
+    deps:
+      - data/processed/
+      - models/serving_metadata.json
+      - scripts/evaluate_explanations.py
+      - src/explainability/
+      - params.yaml
+    outs: []
+
   train_classical:
     desc: Legacy full model sweep (LR/RF/XGB/Stacking) for comparison studies.
     cmd: python -m scripts.train_all --model-type classical

@@ -82,8 +82,8 @@ gcloud auth configure-docker us-central1-docker.pkg.dev
 docker build -t us-central1-docker.pkg.dev/<YOUR_GCP_PROJECT_ID>/prrp-repo/prrp-api:latest -f Dockerfile .
 docker push us-central1-docker.pkg.dev/<YOUR_GCP_PROJECT_ID>/prrp-repo/prrp-api:latest
 
-docker build -t us-central1-docker.pkg.dev/<YOUR_GCP_PROJECT_ID>/prrp-repo/prrp-dashboard:latest -f docker/Dockerfile.dashboard .
-docker push us-central1-docker.pkg.dev/<YOUR_GCP_PROJECT_ID>/prrp-repo/prrp-dashboard:latest
+docker build -t us-central1-docker.pkg.dev/<YOUR_GCP_PROJECT_ID>/prrp-repo/prrp-web:latest -f docker/Dockerfile.web .
+docker push us-central1-docker.pkg.dev/<YOUR_GCP_PROJECT_ID>/prrp-repo/prrp-web:latest
 
 # 4. Provision Cloud Infrastructure via Terraform
 cd terraform

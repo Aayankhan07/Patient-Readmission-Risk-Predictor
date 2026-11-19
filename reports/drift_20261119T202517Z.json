@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-11-19T20:25:17.945156+00:00",
+  "window_days": 30,
+  "rows_in_window": 12,
+  "min_rows_for_drift": 50,
+  "status": "insufficient_data",
+  "max_psi": null,
+  "features": {},
+  "outcome_calibration": {
+    "joined": 1,
+    "predicted_rate": 0.082638,
+    "observed_rate": 1.0,
+    "gap": 0.917362,
+    "actionable": false,
+    "min_joined": 30
+  },
+  "thresholds": {
+    "psi_warn": 0.1,
+    "psi_alert": 0.25,
+    "max_calibration_gap": 0.05
+  },
+  "retrain_recommended": false,
+  "notes": [
+    "PSI compares scored-patient inputs with the analytic training cohort.",
+    "Outcome calibration only counts encounters with a recorded outcome.",
+    "Retrain when status is alert, then re-run the evaluation harness."
+  ]
+}

@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/bulk", label: "Bulk Upload" },
   { href: "/models", label: "Model Comparison" },
   { href: "/fairness", label: "Fairness & Drift" },
+  { href: "/audit", label: "Audit Trail" },
   { href: "/about", label: "About" },
 ] as const;
 
