@@ -50,9 +50,9 @@ export function SignInForm({ ssoEnabled }: { ssoEnabled: boolean }) {
     <div className="panel max-w-md p-6">
       <h1 className="text-2xl font-semibold">Sign in</h1>
       <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-        This deployment requires a clinician session. The token is stored in an
-        httpOnly cookie and sent to the API as a bearer credential; it is never
-        exposed to page scripts.
+        This deployment requires a clinician session. The token is stored in an httpOnly
+        cookie and sent to the API as a bearer credential; it is never exposed to page
+        scripts.
       </p>
 
       {ssoEnabled ? (
@@ -64,8 +64,8 @@ export function SignInForm({ ssoEnabled }: { ssoEnabled: boolean }) {
             Sign in with your organization
           </a>
           <p className="mt-3 text-[11px] leading-relaxed text-ink-soft">
-            Uses OpenID Connect authorization code with PKCE. The code exchange
-            happens server-side.
+            Uses OpenID Connect authorization code with PKCE. The code exchange happens
+            server-side.
           </p>
           <p className="my-4 border-t border-rule pt-4 text-[11px] uppercase tracking-wide text-ink-soft">
             or paste a token
@@ -96,8 +96,8 @@ export function SignInForm({ ssoEnabled }: { ssoEnabled: boolean }) {
       </form>
 
       <p className="mt-4 text-[11px] leading-relaxed text-ink-soft">
-        Local development runs with <code className="mx-1">AUTH_MODE=disabled</code>{" "}
-        and does not require this page.
+        Local development runs with <code className="mx-1">AUTH_MODE=disabled</code> and
+        does not require this page.
       </p>
     </div>
   );

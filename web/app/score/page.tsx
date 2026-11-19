@@ -8,10 +8,9 @@ export default function ScorePage() {
   return (
     <>
       <PageHeader eyebrow="Single patient assessment" title="Score patient">
-        Estimate 30-day readmission risk for one diabetic inpatient before
-        discharge. You get a calibrated probability, the tool&apos;s risk band, and
-        the factors behind the score — plus a what-if view for discharge
-        planning conversations.
+        Estimate 30-day readmission risk for one diabetic inpatient before discharge.
+        You get a calibrated probability, the tool&apos;s risk band, and the factors
+        behind the score — plus a what-if view for discharge planning conversations.
       </PageHeader>
       <div className="mb-5">
         <ServiceStatus />

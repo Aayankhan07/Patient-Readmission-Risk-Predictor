@@ -14,10 +14,10 @@ export default async function AuditPage() {
     return (
       <>
         <PageHeader eyebrow="Compliance" title="Audit trail">
-          Every scored encounter, batch row, outcome and audit read, in append
-          order. Rows carry a hash chain: altering one breaks verification at
-          that point. Patient references are hashed per request, so this view
-          cannot re-identify anyone.
+          Every scored encounter, batch row, outcome and audit read, in append order.
+          Rows carry a hash chain: altering one breaks verification at that point.
+          Patient references are hashed per request, so this view cannot re-identify
+          anyone.
         </PageHeader>
 
         <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
@@ -39,8 +39,8 @@ export default async function AuditPage() {
           <Panel className="mb-5">
             <p role="alert" className="text-sm">
               Verification failed at event {String(chain.broken.seq)}:{" "}
-              {String(chain.broken.reason)}. Treat the audit store as compromised
-              and investigate before continuing.
+              {String(chain.broken.reason)}. Treat the audit store as compromised and
+              investigate before continuing.
             </p>
           </Panel>
         ) : null}

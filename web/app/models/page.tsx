@@ -37,9 +37,9 @@ export default async function ModelsPage() {
   return (
     <>
       <PageHeader eyebrow="Leaderboard & methodology" title="Model comparison">
-        Every model the platform has logged, ranked by PR-AUC — the metric that
-        matters for an 11% positive rate. The model currently serving scores is
-        marked as the champion.
+        Every model the platform has logged, ranked by PR-AUC — the metric that matters
+        for an 11% positive rate. The model currently serving scores is marked as the
+        champion.
       </PageHeader>
       <div className="mb-5">
         <ServiceStatus />
@@ -71,8 +71,8 @@ export default async function ModelsPage() {
             {models.length === 0 ? (
               <tr>
                 <td colSpan={7} className="text-ink-soft">
-                  No logged runs with metrics. Train the pipeline
-                  (<code>python -m scripts.train_baselines</code>) and reload.
+                  No logged runs with metrics. Train the pipeline (
+                  <code>python -m scripts.train_baselines</code>) and reload.
                 </td>
               </tr>
             ) : (
@@ -103,9 +103,9 @@ export default async function ModelsPage() {
           </tbody>
         </table>
         <Note>
-          A zero with &ldquo;metrics unavailable&rdquo; means the served model has
-          no logged evaluation — the table reports that honestly instead of
-          inventing a score.
+          A zero with &ldquo;metrics unavailable&rdquo; means the served model has no
+          logged evaluation — the table reports that honestly instead of inventing a
+          score.
         </Note>
       </Panel>
 
@@ -148,12 +148,12 @@ export default async function ModelsPage() {
         <Panel tag="Method" title="How these numbers were produced">
           <ul className="space-y-2 text-sm text-ink-soft">
             <li>
-              UCI <em>Diabetes 130-US hospitals</em>, 100,111 analytic encounters
-              after cohort filters; 30-day readmission at 11.3% prevalence.
+              UCI <em>Diabetes 130-US hospitals</em>, 100,111 analytic encounters after
+              cohort filters; 30-day readmission at 11.3% prevalence.
             </li>
             <li>
-              Patient-level 70/15/15 split; 5-fold patient-grouped
-              cross-validation; no resampling.
+              Patient-level 70/15/15 split; 5-fold patient-grouped cross-validation; no
+              resampling.
             </li>
             <li>
               Bootstrap 95% intervals on the holdout; Platt calibration fitted on
@@ -164,12 +164,11 @@ export default async function ModelsPage() {
       </div>
 
       <Note>
-        ROC and PR curves are intentionally not drawn here. The API reports
-        aggregate metrics only, and the previous dashboard interpolated curve
-        shapes from a single AUC value — an illustration masquerading as
-        evidence. Serving logged curve points is a P1 item; until then this page
-        shows the numbers and nothing that looks like a measurement it does not
-        have.
+        ROC and PR curves are intentionally not drawn here. The API reports aggregate
+        metrics only, and the previous dashboard interpolated curve shapes from a single
+        AUC value — an illustration masquerading as evidence. Serving logged curve
+        points is a P1 item; until then this page shows the numbers and nothing that
+        looks like a measurement it does not have.
       </Note>
     </>
   );

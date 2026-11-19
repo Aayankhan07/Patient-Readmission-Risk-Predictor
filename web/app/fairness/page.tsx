@@ -42,8 +42,11 @@ function SliceTable({ slice }: { slice: SliceSummary }) {
             </tr>
           </thead>
           <tbody>
+            {/* Unreliable rows used opacity-60, which pushed the text to
+                ~2.6:1 contrast; they are marked in the Evidence column instead
+                so the numbers stay readable. */}
             {slice.groups.map((group) => (
-              <tr key={group.group} className={group.reliable ? "" : "opacity-60"}>
+              <tr key={group.group} className={group.reliable ? "" : "text-ink-soft"}>
                 <td>{group.group}</td>
                 <td className="tabular">{group.n.toLocaleString()}</td>
                 <td className="tabular">{group.positives}</td>
@@ -94,9 +97,9 @@ export default async function FairnessPage() {
   return (
     <>
       <PageHeader eyebrow="Subgroup evidence & monitoring" title="Fairness & drift">
-        Whether the served model behaves consistently across patient groups, read
-        from the same evaluation report that generates the model card. A gap is a
-        finding to investigate, not a verdict on clinical use.
+        Whether the served model behaves consistently across patient groups, read from
+        the same evaluation report that generates the model card. A gap is a finding to
+        investigate, not a verdict on clinical use.
       </PageHeader>
 
       {error ? (
@@ -145,22 +148,22 @@ export default async function FairnessPage() {
 
       <Panel tag="Monitoring" title="Data drift" className="mt-5">
         <p className="text-sm leading-relaxed">
-          Drift monitoring is not implemented yet. There is no scheduled report,
-          no reference window comparison and no alerting, so this page shows no
-          drift metric rather than a placeholder chart.
+          Drift monitoring is not implemented yet. There is no scheduled report, no
+          reference window comparison and no alerting, so this page shows no drift
+          metric rather than a placeholder chart.
         </p>
         <p className="mt-2 text-sm text-ink-soft">
-          The previous dashboard rendered <code>dashboard/drift_report.html</code>
-          , a file that was never produced by any scheduled job. Building this is
-          a P2 item: a reference snapshot, a drift metric with a threshold, and a
-          recorded run history.
+          The previous dashboard rendered <code>dashboard/drift_report.html</code>, a
+          file that was never produced by any scheduled job. Building this is a P2 item:
+          a reference snapshot, a drift metric with a threshold, and a recorded run
+          history.
         </p>
       </Panel>
 
       <Note>
-        These numbers are read from the P0 evaluation report, not recomputed in
-        the browser. If a subgroup is absent from a slice, the cohort had no
-        reliable rows for it — that is not evidence of fairness.
+        These numbers are read from the P0 evaluation report, not recomputed in the
+        browser. If a subgroup is absent from a slice, the cohort had no reliable rows
+        for it — that is not evidence of fairness.
       </Note>
     </>
   );

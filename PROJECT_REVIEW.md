@@ -656,3 +656,15 @@ A real bug was found and fixed on the way: `dataset_fingerprint` raised
 `ValueError` when the data file lived on a different Windows drive than the
 executable's working directory. It now falls back to an absolute path, and a test
 covers that case.
+
+### 15.7 Literal-compliance pass (plan wording vs code)
+
+| Plan wording | Resolution |
+| :--- | :--- |
+| API documentation | `docs/API_DOCUMENTATION.md` is now **generated** from the app's OpenAPI schema by `scripts/render_api_docs.py` (11 endpoints, schemas and status codes), with `--check` in CI so it cannot go stale. The previous hand-written file documented only the old endpoints |
+| ESLint **+ Prettier** | Prettier added (`.prettierrc.json`, `.prettierignore`, `npm run format` / `format:check`), applied to the app, and enforced in CI |
+| WCAG AA acceptance | `e2e/a11y.spec.ts` runs axe on six pages with the WCAG 2.1 A/AA tag set and fails on critical/serious findings. It found **two real defects**, both fixed: the nav note at `white/45` measured 4.29:1 against navy at 11 px, and unreliable fairness rows at `opacity-60` measured ~2.6:1. All six pages now pass |
+| shadcn/ui, recharts/visx, Evidently, repeated CV, cloud DVC remote | Recorded as deliberate substitutions in **ADR 0007**, with the reason for each (chart shapes are two small API-fed components; the P0 work deleted Evidently-style HTML evidence; patient grouping matters more than repeats; the DVC remote is local and documented as swappable) |
+
+Current browser suite: **11 passed, 1 skipped** (the signed-out redirect skips unless
+the server runs with `AUTH_REQUIRED=1`; it passes in that configuration).

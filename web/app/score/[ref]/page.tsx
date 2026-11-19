@@ -26,9 +26,9 @@ export default async function StoredScorePage({
     return (
       <>
         <PageHeader eyebrow="Stored assessment" title="Past risk assessment">
-          A score recorded in the append-only audit trail. It is the value the
-          model produced at that time; the model may since have been retrained,
-          which is why the version is shown.
+          A score recorded in the append-only audit trail. It is the value the model
+          produced at that time; the model may since have been retrained, which is why
+          the version is shown.
         </PageHeader>
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -89,7 +89,9 @@ export default async function StoredScorePage({
             </p>
           ) : (
             <table className="table-base mt-3">
-              <caption className="sr-only">Clinical inputs stored with the score</caption>
+              <caption className="sr-only">
+                Clinical inputs stored with the score
+              </caption>
               <thead>
                 <tr>
                   <th scope="col">Field</th>

@@ -179,14 +179,11 @@ export const api = {
   async explain(patientId: string): Promise<ExplainPoll> {
     let response: Response;
     try {
-      response = await fetch(
-        `${API_BASE}/explain/${encodeURIComponent(patientId)}`,
-        {
-          cache: "no-store",
-          signal: AbortSignal.timeout(10_000),
-          headers: await authHeaders(),
-        },
-      );
+      response = await fetch(`${API_BASE}/explain/${encodeURIComponent(patientId)}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+        headers: await authHeaders(),
+      });
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       return { state: "failed", message: `Explanation service unreachable: ${reason}` };

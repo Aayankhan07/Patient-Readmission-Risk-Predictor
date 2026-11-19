@@ -132,8 +132,7 @@ export function ScoreForm() {
         body: JSON.stringify(values),
       });
       const payload = (await response.json()) as
-        | PredictionResponse
-        | { error?: string };
+        PredictionResponse | { error?: string };
 
       if (!response.ok) {
         setResult(null);
@@ -166,8 +165,7 @@ export function ScoreForm() {
         body: JSON.stringify(values),
       });
       const payload = (await response.json()) as
-        | PredictionResponse
-        | { error?: string };
+        PredictionResponse | { error?: string };
       if (!response.ok) {
         setSimulationError(
           "error" in payload && payload.error
@@ -191,7 +189,11 @@ export function ScoreForm() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <form onSubmit={submit} className="panel p-5" aria-labelledby="patient-form-title">
+      <form
+        onSubmit={submit}
+        className="panel p-5"
+        aria-labelledby="patient-form-title"
+      >
         <h2 id="patient-form-title" className="text-lg font-semibold">
           Patient demographics &amp; clinical profile
         </h2>
@@ -341,7 +343,8 @@ export function ScoreForm() {
               {explanation?.state === "ready" ? (
                 <>
                   <p className="mt-1 text-[13px] text-ink-soft">
-                    Top factors: {explanation.data.top_risk_factors.join(", ") || "none returned"}
+                    Top factors:{" "}
+                    {explanation.data.top_risk_factors.join(", ") || "none returned"}
                   </p>
                   <div className="mt-4">
                     <ShapBars values={explanation.data.shap_values} />
@@ -392,8 +395,8 @@ export function ScoreForm() {
                   What-if sandbox
                 </h2>
                 <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
-                  Adjust the values and re-score to see how the estimate would move.
-                  The result is another model prediction, not a clinical score.
+                  Adjust the values and re-score to see how the estimate would move. The
+                  result is another model prediction, not a clinical score.
                 </p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {NUMBER_FIELDS.map((field) => (
@@ -438,9 +441,14 @@ export function ScoreForm() {
                 {simulation && delta !== null ? (
                   <div className="mt-4 border-t border-rule pt-3 text-sm" role="status">
                     <p>
-                      Baseline: <span className="tabular">{formatPercent(result.risk_score)}</span>{" "}
+                      Baseline:{" "}
+                      <span className="tabular">
+                        {formatPercent(result.risk_score)}
+                      </span>{" "}
                       → Simulated:{" "}
-                      <span className="tabular">{formatPercent(simulation.result.risk_score)}</span>{" "}
+                      <span className="tabular">
+                        {formatPercent(simulation.result.risk_score)}
+                      </span>{" "}
                       <span className="tabular font-medium">
                         ({formatPoints(delta)})
                       </span>
@@ -458,9 +466,9 @@ export function ScoreForm() {
           <section className="panel p-5">
             <h2 className="text-lg font-semibold">No assessment yet</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Enter the patient profile and run an assessment. The result card,
-              the risk band and the per-patient explanation appear here. Nothing is
-              pre-filled with a pretend score.
+              Enter the patient profile and run an assessment. The result card, the risk
+              band and the per-patient explanation appear here. Nothing is pre-filled
+              with a pretend score.
             </p>
           </section>
         )}

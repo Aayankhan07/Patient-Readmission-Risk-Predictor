@@ -39,7 +39,7 @@ export function Nav() {
                 className={`block rounded px-3 py-2 text-sm transition-colors ${
                   active
                     ? "bg-white/15 font-medium text-white"
-                    : "text-white/70 hover:bg-white/10 hover:text-white"
+                    : "text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {link.label}
@@ -48,7 +48,8 @@ export function Nav() {
           );
         })}
       </ul>
-      <p className="mt-6 hidden text-[11px] leading-relaxed text-white/45 md:block">
+      {/* white/45 measured 4.29:1 against navy at 11px; AA needs 4.5:1. */}
+      <p className="mt-6 hidden text-[11px] leading-relaxed text-white/65 md:block">
         Decision support only. Not a clinical order.
       </p>
     </nav>

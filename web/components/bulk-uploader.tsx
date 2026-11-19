@@ -38,9 +38,7 @@ export function BulkUploader() {
       const response = await fetch("/api/bulk", { method: "POST", body });
       const payload = (await response.json()) as BulkResponse | BulkFailure;
       if (!response.ok || "error" in payload) {
-        setError(
-          "error" in payload ? payload.error : "The upload was rejected.",
-        );
+        setError("error" in payload ? payload.error : "The upload was rejected.");
         return;
       }
       setResult(payload);
@@ -58,9 +56,9 @@ export function BulkUploader() {
           Patient roster (CSV)
         </label>
         <p className="mb-2 text-[12px] text-ink-soft">
-          One row per patient. Required columns: age, time_in_hospital,
-          num_procedures, num_medications, number_diagnoses, A1Cresult, insulin,
-          diabetesMed. Up to 500 rows.
+          One row per patient. Required columns: age, time_in_hospital, num_procedures,
+          num_medications, number_diagnoses, A1Cresult, insulin, diabetesMed. Up to 500
+          rows.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <input
@@ -75,7 +73,10 @@ export function BulkUploader() {
           </button>
         </div>
         {error ? (
-          <p role="alert" className="mt-3 rounded border border-amber/40 bg-amber/5 p-3 text-sm">
+          <p
+            role="alert"
+            className="mt-3 rounded border border-amber/40 bg-amber/5 p-3 text-sm"
+          >
             {error}
           </p>
         ) : null}
@@ -119,8 +120,8 @@ export function BulkUploader() {
             {result.summary.high > 0 ? (
               <p className="mt-4 border-l-2 border-amber pl-3 text-sm">
                 {result.summary.high} patient
-                {result.summary.high === 1 ? "" : "s"} scored above the{" "}
-                {65}% high-risk band and may need priority transitional care.
+                {result.summary.high === 1 ? "" : "s"} scored above the {65}% high-risk
+                band and may need priority transitional care.
               </p>
             ) : null}
 
@@ -148,7 +149,10 @@ export function BulkUploader() {
             </section>
           ) : null}
 
-          <section className="panel overflow-x-auto p-5" aria-labelledby="bulk-table-title">
+          <section
+            className="panel overflow-x-auto p-5"
+            aria-labelledby="bulk-table-title"
+          >
             <h2 id="bulk-table-title" className="text-lg font-semibold">
               Scored patients
             </h2>

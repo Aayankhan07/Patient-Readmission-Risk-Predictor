@@ -6,17 +6,8 @@
  * That endpoint does the vectorised preprocessing the web server used to fan
  * out by hand.
  */
-import {
-  REQUIRED_COLUMNS,
-  parseCsv,
-  validateRow,
-  type CsvProblem,
-} from "./csv";
-import type {
-  BulkInvalidRow,
-  BulkResponse,
-  BulkRowResult,
-} from "./bulk-types";
+import { REQUIRED_COLUMNS, parseCsv, validateRow, type CsvProblem } from "./csv";
+import type { BulkInvalidRow, BulkResponse, BulkRowResult } from "./bulk-types";
 import { ApiError, ApiUnreachableError, api } from "./server-api";
 
 export const MAX_ROWS = 1000;
@@ -37,13 +28,7 @@ function csvEscape(value: string | number | null): string {
 }
 
 function buildCsv(results: BulkRowResult[]): string {
-  const header = [
-    "line",
-    ...REQUIRED_COLUMNS,
-    "risk_score",
-    "risk_tier",
-    "error",
-  ];
+  const header = ["line", ...REQUIRED_COLUMNS, "risk_score", "risk_tier", "error"];
   const lines = results.map((row) =>
     [
       row.line,

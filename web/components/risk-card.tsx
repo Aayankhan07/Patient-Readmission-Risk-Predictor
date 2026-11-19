@@ -61,8 +61,8 @@ export function RiskCard({
           <dt className="text-ink-soft">Risk bands:</dt>
           <dd className="tabular">
             below {RISK_BANDS.lowMaxPercent}% Low · {RISK_BANDS.lowMaxPercent}–
-            {RISK_BANDS.highMinPercent}% Medium · above{" "}
-            {RISK_BANDS.highMinPercent}% High
+            {RISK_BANDS.highMinPercent}% Medium · above {RISK_BANDS.highMinPercent}%
+            High
           </dd>
         </div>
         {typeof threshold === "number" ? (
@@ -80,10 +80,7 @@ export function RiskCard({
       </dl>
       {patientId ? (
         <p className="mt-3 border-t border-rule pt-2 text-[11px] leading-relaxed text-ink-soft">
-          <Link
-            className="underline underline-offset-2"
-            href={`/score/${patientId}`}
-          >
+          <Link className="underline underline-offset-2" href={`/score/${patientId}`}>
             Permalink to this assessment
           </Link>{" "}
           — the URL carries an opaque reference, never a patient identifier.

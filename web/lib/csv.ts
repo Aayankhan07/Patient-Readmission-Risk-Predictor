@@ -124,12 +124,19 @@ export function validateRow(row: CsvRow): RowCheck {
   for (const key of INTEGER_FIELDS) {
     const parsed = Number(row[key]);
     const [min, max] = NUMERIC_RANGES[key];
-    if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < min || parsed > max) {
+    if (
+      !Number.isFinite(parsed) ||
+      !Number.isInteger(parsed) ||
+      parsed < min ||
+      parsed > max
+    ) {
       invalid.push(`${key} (expected an integer ${min}-${max})`);
       continue;
     }
     values[key] = parsed;
   }
 
-  return invalid.length > 0 ? { ok: false, missing: [], invalid } : { ok: true, values };
+  return invalid.length > 0
+    ? { ok: false, missing: [], invalid }
+    : { ok: true, values };
 }

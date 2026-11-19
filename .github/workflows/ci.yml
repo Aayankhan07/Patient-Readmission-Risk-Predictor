@@ -41,6 +41,9 @@ jobs:
       - name: Fairness gate
         run: python -m scripts.check_fairness_gate
 
+      - name: API reference matches the schema
+        run: python -m scripts.render_api_docs --check
+
       - name: DVC pipeline is reproducible from the committed DAG
         run: |
           pip install dvc
@@ -65,6 +68,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Formatting
+        run: npm run format:check
 
       - name: Typecheck
         run: npm run typecheck

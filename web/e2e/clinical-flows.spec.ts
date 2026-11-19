@@ -19,9 +19,7 @@ test.describe("clinical flows", () => {
   test("scores a patient and shows the explanation panel", async ({ page }) => {
     test.setTimeout(180_000);
     await page.goto("/score");
-    await expect(
-      page.getByRole("heading", { name: /score patient/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /score patient/i })).toBeVisible();
 
     await page.getByRole("button", { name: /calculate risk/i }).click();
 
@@ -45,9 +43,7 @@ test.describe("clinical flows", () => {
     await page.setInputFiles("#bulk-file", {
       name: "roster.csv",
       mimeType: "text/csv",
-      buffer: Buffer.from(
-        [HEADER, VALID_ROW, INVALID_ROW, VALID_ROW].join("\n"),
-      ),
+      buffer: Buffer.from([HEADER, VALID_ROW, INVALID_ROW, VALID_ROW].join("\n")),
     });
     await page.locator('button[type="submit"]').click();
 

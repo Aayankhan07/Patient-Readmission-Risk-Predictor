@@ -20,7 +20,10 @@ export function ShapBars({ values }: { values: Record<string, number> }) {
         const width = (Math.abs(value) / maxAbs) * 50;
         const positive = value >= 0;
         return (
-          <div key={feature} className="grid grid-cols-[minmax(0,9rem)_1fr_3.5rem] items-center gap-2">
+          <div
+            key={feature}
+            className="grid grid-cols-[minmax(0,9rem)_1fr_3.5rem] items-center gap-2"
+          >
             <span className="truncate text-xs" title={feature}>
               {feature}
             </span>

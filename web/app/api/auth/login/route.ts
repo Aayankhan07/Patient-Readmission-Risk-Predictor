@@ -43,10 +43,13 @@ export async function GET(request: NextRequest) {
 
   let authorizationEndpoint: string;
   try {
-    const discovery = await fetch(`${issuer.replace(/\/$/, "")}/.well-known/openid-configuration`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(5_000),
-    });
+    const discovery = await fetch(
+      `${issuer.replace(/\/$/, "")}/.well-known/openid-configuration`,
+      {
+        cache: "no-store",
+        signal: AbortSignal.timeout(5_000),
+      },
+    );
     if (!discovery.ok) {
       return NextResponse.json(
         { error: `OIDC discovery failed (HTTP ${discovery.status}).` },
