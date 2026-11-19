@@ -5,22 +5,42 @@ stages:
     deps:
     - path: data/raw/diabetic_data.csv
       hash: md5
-      md5: 4a2533c48d63d27c4673a68d63cfc130
-      size: 19368
+      md5: 502f0cc004e4cf71536ec2e61596e42f
+      size: 19159383
+    - path: params.yaml
+      hash: md5
+      md5: 7c40aaff6acf4960e74f52affded3c2c
+      size: 2028
+    - path: src/data/cohort.py
+      hash: md5
+      md5: 324749f897a53fd338a19e7a76d4fd68
+      size: 6335
+    - path: src/data/loader.py
+      hash: md5
+      md5: e65cf8e4ee2f0119a3599c7a8ebd0553
+      size: 8027
     - path: src/data/preprocessor.py
       hash: md5
-      md5: 0cca1acd93264d64c96df6a5828805cc
-      size: 7817
+      md5: 008667cc0e2afda4350e36872340379a
+      size: 12693
+    - path: src/data/splitter.py
+      hash: md5
+      md5: cd3fd48942ed801b35dbb3d93b8a71fe
+      size: 3469
+    - path: src/utils/config.py
+      hash: md5
+      md5: 36afa985b45c5baf2fd70a20a31ec909
+      size: 906
     outs:
     - path: data/processed/
       hash: md5
-      md5: 83e3091784e382eb821c5f631d7d13a8.dir
-      size: 150683
-      nfiles: 3
+      md5: 7b89a76b326aeef3f9a6f9964d93c6a9.dir
+      size: 46243570
+      nfiles: 5
     - path: models/preprocessor.pkl
       hash: md5
-      md5: bec179fb25720fda8571ddd9aeec7e69
-      size: 4795
+      md5: e39f4c17435b4fd00fc14f9d89c1e4ee
+      size: 4645
   train_classical:
     cmd: python -m scripts.train_all --model-type classical
     deps:
@@ -51,3 +71,104 @@ stages:
       hash: md5
       md5: 1148ffeabe2d75dc2c1d9119f18e7d73
       size: 1120
+  train_baselines:
+    cmd: python -m scripts.train_baselines
+    deps:
+    - path: data/processed/
+      hash: md5
+      md5: 7b89a76b326aeef3f9a6f9964d93c6a9.dir
+      size: 46243570
+      nfiles: 5
+    - path: params.yaml
+      hash: md5
+      md5: 7c40aaff6acf4960e74f52affded3c2c
+      size: 2028
+    - path: scripts/train_baselines.py
+      hash: md5
+      md5: 03b1a1eddc5b544f5091446ddf9357f5
+      size: 13594
+    - path: src/evaluation/evaluation.py
+      hash: md5
+      md5: bd9f96e33826bbe0e56447923bb81e6b
+      size: 10155
+    - path: src/models/calibration.py
+      hash: md5
+      md5: b4c287a4a6e42ed8d0a59c05ecf4ccaf
+      size: 6826
+    - path: src/models/classical.py
+      hash: md5
+      md5: 7d5ebc7ed978094a6ada1d2c3119bb06
+      size: 2459
+    - path: src/models/registry.py
+      hash: md5
+      md5: c11a2de2cf0beeb1c8fb782eb36529c7
+      size: 3281
+    - path: src/utils/lineage.py
+      hash: md5
+      md5: 25b50e7c13efbbfd3b9a798d49034233
+      size: 1790
+    outs:
+    - path: models/calibrator.pkl
+      hash: md5
+      md5: 7daa9a177ad2371c12cb77d664ee22ce
+      size: 913
+    - path: models/serving_metadata.json
+      hash: md5
+      md5: 7ee76e69194d6206d9301982b1719586
+      size: 2559
+  evaluate:
+    cmd: python -m scripts.run_evaluation
+    deps:
+    - path: data/processed/
+      hash: md5
+      md5: 7b89a76b326aeef3f9a6f9964d93c6a9.dir
+      size: 46243570
+      nfiles: 5
+    - path: params.yaml
+      hash: md5
+      md5: 7c40aaff6acf4960e74f52affded3c2c
+      size: 2028
+    - path: scripts/run_evaluation.py
+      hash: md5
+      md5: f36485215cfefe706385e41eb0b912ce
+      size: 9515
+    - path: src/data/cohort.py
+      hash: md5
+      md5: 324749f897a53fd338a19e7a76d4fd68
+      size: 6335
+    - path: src/data/preprocessor.py
+      hash: md5
+      md5: 008667cc0e2afda4350e36872340379a
+      size: 12693
+    - path: src/data/splitter.py
+      hash: md5
+      md5: cd3fd48942ed801b35dbb3d93b8a71fe
+      size: 3469
+    - path: src/evaluation/evaluation.py
+      hash: md5
+      md5: bd9f96e33826bbe0e56447923bb81e6b
+      size: 10155
+    - path: src/models/calibration.py
+      hash: md5
+      md5: b4c287a4a6e42ed8d0a59c05ecf4ccaf
+      size: 6826
+    - path: src/models/classical.py
+      hash: md5
+      md5: 7d5ebc7ed978094a6ada1d2c3119bb06
+      size: 2459
+  model_card:
+    cmd: python -m scripts.render_model_card
+    deps:
+    - path: models/serving_metadata.json
+      hash: md5
+      md5: 7ee76e69194d6206d9301982b1719586
+      size: 2559
+    - path: reports/
+      hash: md5
+      md5: f9b3817f8e7386f96cd313f095a1005a.dir
+      size: 106927
+      nfiles: 1
+    - path: scripts/render_model_card.py
+      hash: md5
+      md5: 23d49d50832e775d09a85ec4d9f87b5d
+      size: 12013

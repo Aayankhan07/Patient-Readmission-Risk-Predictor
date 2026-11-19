@@ -64,8 +64,8 @@ recall twice as heavily as precision). Full details and the cohort flow are in
 <!-- BEGIN GENERATED PERFORMANCE -->
 ### Generated performance (do not edit)
 
-Source: `reports/eval_0c1af6494b6440d6bc5fd37b48817844.json`, rendered
-2026-11-19 18:04 UTC.
+Source: `reports/eval_a7062543375c466e84c3e159b3ec4884.json`, rendered
+2026-11-19 18:40 UTC.
 
 | Model | CV PR-AUC (mean ± sd) | Holdout PR-AUC (95% CI) | ROC-AUC (95% CI) | Brier | Recall @ chosen threshold | Precision @ chosen threshold | Threshold |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -73,7 +73,7 @@ Source: `reports/eval_0c1af6494b6440d6bc5fd37b48817844.json`, rendered
 | `xgboost` | 0.195 ± 0.008 | 0.192 (0.180–0.208) | 0.641 (0.626–0.656) | 0.095 | 0.237 (389/1642) | 0.238 | 0.165 |
 | `majority_class` (reference) | — | 0.113 (base rate) | 0.500 | — | 0.000 | 0.113 | — |
 
-**Served champion:** `logistic_regression` (run `e9f7c7be`), threshold **0.138** (maximise recall subject to precision >= 0.231 (2x prevalence, floor 0.231)), holdout recall 0.285, precision 0.194.
+**Served champion:** `logistic_regression` (run `f235bc50`), threshold **0.138** (maximise recall subject to precision >= 0.231 (2x prevalence, floor 0.231)), holdout recall 0.285, precision 0.194.
 
 > [!NOTE]
 > These values are measured on the UCI cohort with a patient-level split. They

@@ -43,8 +43,11 @@ stages:
       - src/models/calibration.py
       - src/models/classical.py
       - params.yaml
-    outs:
-      - reports/
+    # The evaluation report is evidence: small, diffable text that must live in
+    # git beside the code it justifies, and no DVC remote is configured, so an
+    # ignored output would be lost on clone. It is therefore SCM-tracked and not
+    # a DVC output; this stage always re-runs rather than being cached.
+    outs: []
 
   model_card:
     desc: Renders docs/MODEL_CARD.md and the governance tables from the reports.
@@ -53,8 +56,9 @@ stages:
       - reports/
       - models/serving_metadata.json
       - scripts/render_model_card.py
-    outs:
-      - docs/MODEL_CARD.md
+    # Rendered markdown is reviewed in git, so it is not a DVC output; the stage
+    # has no outs and therefore always re-renders from the reports above.
+    outs: []
 
   train_classical:
     desc: Legacy full model sweep (LR/RF/XGB/Stacking) for comparison studies.

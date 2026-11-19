@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-19T17:46:48.356779+00:00",
+  "generated_at": "2026-11-19T18:40:19.062384+00:00",
   "dataset": {
     "dataset_path": "data/raw/diabetic_data.csv",
     "dataset_sha256": "0689e7ec031237dc63031b938805c48377748761a3b26acab621567afa24df97",
     "dataset_bytes": 19159383
   },
-  "git_sha": "257d2f3125db3a84b1a8af26bfa73729ddba79bd",
+  "git_sha": "fbddbc2728e3d9063f5b3232a4031500922af42a",
   "cohort": {
     "raw_rows": 101766,
     "raw_patients": 71518,
@@ -2782,5 +2782,5 @@
   "baselines": {
     "prevalence_reference_pr_auc": 0.113444
   },
-  "run_id": "0c1af6494b6440d6bc5fd37b48817844"
+  "run_id": "a7062543375c466e84c3e159b3ec4884"
 }
