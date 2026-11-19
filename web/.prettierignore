@@ -1,5 +1,6 @@
 node_modules
-# Generated from openapi.json by npm run sync:contract
+# Generated files: the schema snapshot and the types derived from it
+openapi.json
 lib/schema.ts
 .next
 .next/standalone

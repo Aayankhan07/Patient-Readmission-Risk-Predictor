@@ -10,17 +10,12 @@ import { resolve } from "node:path";
 
 // Resolve before changing the child's cwd: a relative interpreter path such as
 // ../venv/Scripts/python is relative to the directory this script is run from.
-const python = process.env.PRRP_PYTHON
-  ? resolve(process.env.PRRP_PYTHON)
-  : "python";
+const python = process.env.PRRP_PYTHON ? resolve(process.env.PRRP_PYTHON) : "python";
 const openapiPath = "openapi.json";
 
 const document = execFileSync(
   python,
-  [
-    "-c",
-    "import json; from api.main import app; print(json.dumps(app.openapi()))",
-  ],
+  ["-c", "import json; from api.main import app; print(json.dumps(app.openapi()))"],
   { cwd: "..", encoding: "utf8" },
 );
 
