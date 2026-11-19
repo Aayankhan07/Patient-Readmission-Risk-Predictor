@@ -1,4 +1,6 @@
 node_modules
+# Generated from openapi.json by npm run sync:contract
+lib/schema.ts
 .next
 .next/standalone
 test-results
