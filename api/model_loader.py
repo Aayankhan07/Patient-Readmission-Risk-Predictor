@@ -1,5 +1,8 @@
 import json
+import logging
 import os
+import time
+from typing import Callable, TypeVar
 
 import joblib
 import mlflow
@@ -7,9 +10,47 @@ import numpy as np
 import pandas as pd
 from mlflow.tracking import MlflowClient
 
+from api.cache import BoundedTTLCache
 from src.data.loader import generate_synthetic_data
 from src.data.preprocessor import ReadmissionPreprocessor, preprocess_raw_dataset
 from src.utils.config import PREPROCESSOR_PATH
+
+T = TypeVar("T")
+_logger = logging.getLogger("prrp.model_loader")
+
+
+def with_retries(
+    operation: Callable[[], T],
+    attempts: int = 3,
+    base_delay: float = 0.5,
+    label: str = "operation",
+) -> T:
+    """Retries a dependency call with exponential backoff (P1 item 10).
+
+    Registry and tracking-server reads are the fragile part of startup: a
+    container that starts before MLflow finishes booting used to fall through to
+    the synthetic fallback model for its whole lifetime.
+    """
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return operation()
+        except Exception as error:  # noqa: BLE001 - retried below
+            last_error = error
+            if attempt == attempts:
+                break
+            delay = base_delay * (2 ** (attempt - 1))
+            _logger.warning(
+                "%s failed (attempt %s/%s): %s; retrying in %.1fs",
+                label,
+                attempt,
+                attempts,
+                error,
+                delay,
+            )
+            time.sleep(delay)
+    assert last_error is not None
+    raise last_error
 
 
 class ModelState:
@@ -23,7 +64,9 @@ class ModelState:
         self.model_run_id = "dummy"
         self.model_version = "unloaded"
         self.loaded = False
-        self.predictions_store = {}
+        # Bounded TTL cache: an unbounded dict grew with every scored patient.
+        self.predictions_store = BoundedTTLCache()
+        self.registry_version = None
         self.redis_client = None
         self.use_redis = False
         self._redis_imported = False
@@ -41,28 +84,70 @@ class ModelState:
         self._redis_imported = True
         return redis
 
-    def store_prediction(self, patient_id: str, preprocessed_df: pd.DataFrame) -> None:
-        """Caches preprocessed features in Redis or falls back to in-memory dict."""
+    # ------------------------------------------------------------------
+    # Cache helpers. Every cache access goes through these so the in-memory
+    # path stays bounded and cache activity is observable.
+    # ------------------------------------------------------------------
+
+    @property
+    def cache_backend(self) -> str:
+        return "redis" if (self.use_redis and self.redis_client) else "memory"
+
+    def cache_set(self, key: str, value, ttl: int = 3600) -> None:
         if self.use_redis and self.redis_client:
             try:
-                df_json = preprocessed_df.to_json(orient="split")
-                # Expire after 1 hour (3600 seconds) to avoid Redis memory bloating
-                self.redis_client.setex(f"pred:{patient_id}", 3600, df_json)
+                if isinstance(value, pd.DataFrame):
+                    self.redis_client.setex(key, ttl, value.to_json(orient="split"))
+                else:
+                    self.redis_client.setex(key, ttl, json.dumps(value, default=str))
                 return
             except Exception:
-                pass
-        self.predictions_store[patient_id] = preprocessed_df
+                logging.getLogger("prrp.cache").warning(
+                    "redis set failed; falling back to memory",
+                )
+        self.predictions_store.set(key, value)
 
-    def retrieve_prediction(self, patient_id: str) -> pd.DataFrame:
-        """Retrieves preprocessed features from Redis or falls back to in-memory dict."""
+    def cache_get(self, key: str):
         if self.use_redis and self.redis_client:
             try:
-                df_json = self.redis_client.get(f"pred:{patient_id}")
-                if df_json:
-                    return pd.read_json(df_json, orient="split")
+                raw = self.redis_client.get(key)
+                if raw is None:
+                    return None
+                try:
+                    return json.loads(raw)
+                except json.JSONDecodeError:
+                    return pd.read_json(raw, orient="split")
+            except Exception:
+                logging.getLogger("prrp.cache").warning(
+                    "redis get failed; falling back to memory",
+                )
+        return self.predictions_store.get(key)
+
+    def cache_delete(self, key: str) -> None:
+        if self.use_redis and self.redis_client:
+            try:
+                self.redis_client.delete(key)
             except Exception:
                 pass
-        return self.predictions_store.get(patient_id)
+        self.predictions_store.pop(key, None)
+
+    def cache_stats(self) -> dict:
+        stats = self.predictions_store.stats()
+        stats["backend"] = self.cache_backend
+        return stats
+
+    def store_prediction(self, patient_id: str, preprocessed_df: pd.DataFrame) -> None:
+        """Caches preprocessed features for the explanation job."""
+        self.cache_set(f"pred:{patient_id}", preprocessed_df)
+
+    def retrieve_prediction(self, patient_id: str) -> pd.DataFrame | None:
+        """Retrieves cached preprocessed features."""
+        value = self.cache_get(f"pred:{patient_id}")
+        if isinstance(value, pd.DataFrame):
+            return value
+        if isinstance(value, dict):
+            return pd.DataFrame(value)
+        return None
 
     def load(self) -> None:
         """Loads preprocessor, background dataset, and champion model, training fallbacks if needed."""
@@ -156,10 +241,14 @@ class ModelState:
         try:
             # 1. Try loading using modern MLflow 2.x alias 'champion'
             try:
-                latest_version = client.get_model_version_by_alias(
-                    "readmission_champion",
-                    "champion",
+                latest_version = with_retries(
+                    lambda: client.get_model_version_by_alias(
+                        "readmission_champion",
+                        "champion",
+                    ),
+                    label="mlflow champion alias lookup",
                 )
+                self.registry_version = str(getattr(latest_version, "version", "") or "")
                 run_id = latest_version.run_id
                 run_data = client.get_run(run_id)
                 model_type = run_data.data.tags.get("model_type", "unknown")
@@ -176,12 +265,18 @@ class ModelState:
                 self.loaded = True
             except Exception:
                 # 2. Legacy stage fallback
-                prod_versions = client.get_latest_versions(
-                    "readmission_champion",
-                    stages=["Production"],
+                prod_versions = with_retries(
+                    lambda: client.get_latest_versions(
+                        "readmission_champion",
+                        stages=["Production"],
+                    ),
+                    label="mlflow stage lookup",
                 )
                 if prod_versions:
                     latest_version = prod_versions[0]
+                    self.registry_version = str(
+                        getattr(latest_version, "version", "") or "",
+                    )
                     run_id = latest_version.run_id
                     run_data = client.get_run(run_id)
                     model_type = run_data.data.tags.get("model_type", "unknown")
@@ -255,35 +350,52 @@ class ModelState:
             self.model_version = "logistic_regression_run_dummy_fallback"
             self.loaded = True
 
-    def predict_proba(self, df_preprocessed) -> float:
-        """Runs inference and returns the calibrated class-1 probability.
+    def predict_proba_batch(self, df_preprocessed) -> np.ndarray:
+        """Scores every row of a preprocessed frame in one model call.
 
-        The calibrator is fitted on held-out validation rows, so the returned
-        probability can be compared with the stored decision threshold.
+        Batch scoring shares the single-row path's calibration so a bulk row and
+        a single request cannot disagree about the same patient.
         """
+        if self.model is None:
+            raise RuntimeError("model is not loaded")
+
         if self.model_type == "ann":
             vals = (
                 df_preprocessed.values
                 if isinstance(df_preprocessed, pd.DataFrame)
                 else df_preprocessed
             )
-            pred_arr = self.model.predict(vals.astype(np.float32), verbose=0)
-            raw = float(pred_arr[0][0])
+            preds = np.asarray(
+                self.model.predict(vals.astype(np.float32), verbose=0),
+            ).reshape(-1)
+            raw = preds.astype(float)
         elif hasattr(self.model, "predict_proba"):
-            pred_proba = self.model.predict_proba(df_preprocessed)
-            if len(pred_proba.shape) > 1 and pred_proba.shape[1] > 1:
-                raw = float(pred_proba[:, 1][0])
+            pred_proba = np.asarray(self.model.predict_proba(df_preprocessed))
+            if pred_proba.ndim > 1 and pred_proba.shape[1] > 1:
+                raw = pred_proba[:, 1].astype(float)
             else:
-                raw = float(pred_proba[0])
+                raw = pred_proba.reshape(-1).astype(float)
         else:
-            raw = float(self.model.predict(df_preprocessed)[0])
+            raw = np.asarray(self.model.predict(df_preprocessed), dtype=float).reshape(-1)
 
         if self.calibrator is not None:
             try:
-                return float(np.clip(self.calibrator.transform([raw])[0], 0.0, 1.0))
+                return np.clip(
+                    np.asarray(self.calibrator.transform(raw), dtype=float),
+                    0.0,
+                    1.0,
+                )
             except Exception:
                 return raw
         return raw
+
+    def predict_proba(self, df_preprocessed) -> float:
+        """Runs inference and returns the calibrated class-1 probability.
+
+        The calibrator is fitted on held-out validation rows, so the returned
+        probability can be compared with the stored decision threshold.
+        """
+        return float(self.predict_proba_batch(df_preprocessed)[0])
 
 
 model_state = ModelState()

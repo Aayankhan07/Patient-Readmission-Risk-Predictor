@@ -1,0 +1,42 @@
+# Version control and tooling
+.git
+.gitignore
+.github
+
+# Environments and caches
+venv
+.venv
+env
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+coverage
+.coverage
+htmlcov
+
+# Local data and tracking stores (DVC tracks the raw dataset)
+mlruns
+mlflow.db
+data/raw
+data/processed
+data/samples
+data/audit_logs.db
+.trash
+.dvc/cache
+
+# Node frontend build artifacts
+web/node_modules
+web/.next
+web/openapi.json
+
+# Reports are mounted or generated at runtime, not baked in
+reports
+*.log
+
+# Secrets and local overrides
+.env
+.env.*
+*.pem
+*.key

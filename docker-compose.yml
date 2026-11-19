@@ -6,15 +6,27 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./mlruns:/app/mlruns
+      # Registry backend (SQLite) + artifacts persist across restarts and
+      # rebuilds; a named volume is the only writable state this service has.
+      - mlflow-data:/mlflow
     environment:
       - MLFLOW_SERVER_ALLOWED_HOSTS=*
+    restart: unless-stopped
     container_name: prrp_mlflow
 
   redis:
-    image: "redis:alpine"
+    image: "redis:7-alpine"
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
     ports:
       - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     container_name: prrp_redis
 
   api:
@@ -23,24 +35,42 @@ services:
       dockerfile: docker/Dockerfile.api
     ports:
       - "8000:8000"
-    volumes:
-      - ./mlruns:/app/mlruns
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
       - REDIS_HOST=redis
+      - AUDIT_DB_PATH=/data/audit_logs.db
+      # Set AUTH_MODE=jwt plus JWKS_URL/JWT_ISSUER before exposing this service.
+      - AUTH_MODE=${AUTH_MODE:-disabled}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      # The audit store is the legal record of who scored what: it lives on its
+      # own volume rather than inside the container.
+      - audit-data:/data
+      - ./reports:/app/reports:ro
     depends_on:
-      - mlflow
-      - redis
+      mlflow:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
     container_name: prrp_api
 
-  dashboard:
+  web:
     build:
       context: .
-      dockerfile: docker/Dockerfile.dashboard
+      dockerfile: docker/Dockerfile.web
     ports:
-      - "8501:8501"
+      - "3000:3000"
     environment:
-      - API_URL=http://api:8000
+      - PRRP_API_URL=http://api:8000
     depends_on:
-      - api
-    container_name: prrp_dashboard
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    container_name: prrp_web
+
+volumes:
+  mlflow-data:
+  redis-data:
+  audit-data:
