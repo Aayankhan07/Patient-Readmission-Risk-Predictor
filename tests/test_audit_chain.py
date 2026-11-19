@@ -6,13 +6,45 @@ from api.utils.audit import (
     append_event,
     append_events,
     archive_and_prune,
+    find_prediction,
     iter_events,
+    log_prediction_audit,
+    patient_ref,
     verify_chain,
 )
 
 
 def _db(tmp_path):
     return str(tmp_path / "audit.db")
+
+
+def test_stored_prediction_is_found_by_its_opaque_reference(tmp_path):
+    db = _db(tmp_path)
+    log_prediction_audit(
+        patient_id="4f6c99ce-0000-4000-8000-000000000001",
+        risk_score=0.3123456,
+        risk_tier="medium",
+        model_version="xgboost@abc",
+        inference_ms=12.5,
+        actor="clinician-1",
+        actor_role="clinician",
+        features={"time_in_hospital": 4},
+        db_path=db,
+    )
+
+    stored = find_prediction("4f6c99ce-0000-4000-8000-000000000001", db_path=db)
+    assert stored is not None
+    assert stored["risk_score"] == 0.312346
+    assert stored["risk_tier"] == "medium"
+    assert stored["model_version"] == "xgboost@abc"
+    assert stored["features"] == {"time_in_hospital": 4}
+    # The reference stored is a hash, never the id itself.
+    assert stored["patient_ref"] == patient_ref("4f6c99ce-0000-4000-8000-000000000001")
+    assert "4f6c99ce" not in stored["patient_ref"]
+
+
+def test_unknown_reference_returns_none(tmp_path):
+    assert find_prediction("does-not-exist", db_path=_db(tmp_path)) is None
 
 
 def test_events_chain_and_verify(tmp_path):

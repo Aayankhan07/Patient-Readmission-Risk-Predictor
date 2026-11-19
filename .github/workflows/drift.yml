@@ -1,0 +1,52 @@
+name: Drift check
+
+# P2 item 14: the drift job runs on a schedule, not only when someone remembers.
+# It needs an audit store with real scoring traffic; in CI that store is empty,
+# so the job reports `insufficient_data` and passes. Point AUDIT_DB_PATH at a
+# populated store (or restore one from the deployment's volume) for real signal.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays, 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      min_rows:
+        description: "Rows required before PSI is meaningful"
+        default: "200"
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      MLFLOW_ALLOW_FILE_STORE: "true"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # --fail-on-alert exits non-zero only when the report recommends a retrain,
+      # so a scheduled run is a real check rather than a log line.
+      - name: Run the drift monitor
+        run: |
+          python -m scripts.monitor_drift \
+            --min-rows "${{ github.event.inputs.min_rows || '200' }}" \
+            --fail-on-alert
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: |
+            reports/drift_latest.json
+            reports/drift_*.json
+          if-no-files-found: ignore

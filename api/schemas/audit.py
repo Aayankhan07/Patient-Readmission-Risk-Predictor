@@ -29,6 +29,22 @@ class AuditVerifyResponse(BaseModel):
     broken: dict | None = None
 
 
+class StoredPrediction(BaseModel):
+    """A past score, addressed by the opaque reference returned at scoring time."""
+
+    seq: int
+    patient_ref: str
+    recorded_at: str
+    actor: str
+    actor_role: str
+    entry_hash: str
+    risk_score: float
+    risk_tier: str
+    model_version: str
+    inference_ms: float | None = None
+    features: dict = Field(default_factory=dict)
+
+
 class OutcomeRequest(BaseModel):
     prediction_id: str = Field(
         ...,

@@ -335,6 +335,11 @@ PRRP_API_URL=http://127.0.0.1:8000 npm run dev       # terminal 2 → http://loc
 
 The browser never calls FastAPI directly: server components and same-origin `/api/*` route handlers proxy it, and `PRRP_API_URL` stays server-side. `web/lib/schema.ts` is generated from `/openapi.json` (`npm run sync:contract`), so a schema change fails the typecheck instead of the page.
 
+Every score returns an opaque reference and the risk card links to
+`/score/<reference>`, which reloads the stored assessment from
+`GET /predictions/{reference}` — a deep link that never carries a patient
+identifier. LCP on `/score` is 268 ms against a 2,500 ms budget.
+
 Pages:
 
 1. **Score (`/score`)** — clinical inputs, a risk card with the served threshold shown separate from the presentation bands, a what-if sandbox, and the SHAP/LIME panels fetched from `/explain/{id}`.
@@ -351,9 +356,13 @@ Set `AUTH_REQUIRED=1` to gate every page behind `/signin`; the session token is 
 ## 8. Run Unit Tests & CI/CD
 
 ```bash
-pytest tests/ -q                      # API, auth, audit, batch, evaluation, gate
-cd web && npm test && npm run typecheck
+pytest tests/ -q --cov=src            # 99 tests, 83% of src/ (gate: 80%)
+cd web && npm run lint && npm run typecheck && npm test
+npm run test:e2e                      # Playwright: 5 clinical flows + LCP budget
 ```
+
+The browser suite needs the API on `:8000` and the app on `:3000`. The
+signed-out redirect test runs when the app starts with `AUTH_REQUIRED=1`.
 
 ### GitHub Actions CI Workflow
 The workflow at [.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `main`:

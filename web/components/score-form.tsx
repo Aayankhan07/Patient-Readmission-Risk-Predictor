@@ -327,6 +327,7 @@ export function ScoreForm() {
               inferenceMs={result.inference_ms}
               threshold={result.threshold}
               calibrated={result.calibrated}
+              patientId={result.patient_id}
             />
             <TierScale score={result.risk_score} tier={result.risk_tier} />
             <p className="text-[11px] leading-relaxed text-ink-soft">

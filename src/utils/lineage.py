@@ -25,8 +25,15 @@ def dataset_fingerprint(path: str | None = None) -> dict:
     path = path or RAW_DATA_PATH
     if not os.path.exists(path):
         return {"dataset_path": path, "dataset_sha256": None, "dataset_bytes": None}
+    try:
+        display_path = os.path.relpath(path).replace("\\", "/")
+    except ValueError:
+        # Windows: a file on another drive has no relative path from cwd, and a
+        # fingerprint must not fail because of where the extract happens to live.
+        display_path = os.path.abspath(path).replace("\\", "/")
+
     return {
-        "dataset_path": os.path.relpath(path).replace("\\", "/"),
+        "dataset_path": display_path,
         "dataset_sha256": sha256_file(path),
         "dataset_bytes": os.path.getsize(path),
     }

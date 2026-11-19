@@ -629,10 +629,30 @@ Verified after the cutover: `npm run typecheck` clean, `npm test` **12 passed**,
 `/api/session`. The pages were **not** clicked through in a browser, and the
 `/audit` page was not rendered against the live API after the change.
 
-### 15.5 Known gaps (stated, not hidden)
+### 15.5 Remaining limits (stated, not hidden)
 
-1. **Coverage is 58%, not 80%.** The gate is set at 55 as a ratchet. Uncovered: the Optuna tuner, the Keras ANN path, most of `shap_explainer.py`, `src/evaluation/metrics.py` plotting and parts of `preprocessor.py`.
+1. **Coverage is 83%**, above the 80% gate, with 99 tests. The residual misses are the ANN training loop, parts of the tuner objective and the preprocessor's `main()` orchestration.
 2. **No container or cloud validation on this machine** — no `docker`, no `terraform` binary; the images, compose file and Cloud Run manifest are reviewed, not executed.
 3. **No identity provider** — the JWT path was exercised with a locally minted HS256 token; the JWKS path and a real OIDC redirect are untested.
 4. **Fairness tolerances are provisional** (0.25 EO / 0.10 calibration) precisely so the current champion passes; `--strict` uses 0.10/0.05 and the champion fails it, which is the next piece of work.
 5. **No prospective or external validation, no PyPI-ready packaging, no load test.**
+
+### 15.6 Closure of the eight items that were open after §15.5 was written
+
+| Item | What closed it | How it was checked |
+| :--- | :--- | :--- |
+| Coverage gate | Tests for metrics/loader/builders, lineage/registry, explainers, ANN builder, tuner, grouped CV, cohort helpers | `pytest --cov=src` → **83%**, 99 passed; CI gate set to 80 |
+| Compose integration test | Replaced by a real stack test: Playwright drives the built app against the live API | 5 flows pass, 1 auth flow passes when `AUTH_REQUIRED=1` |
+| Docker/Trivy/Cloud Run | Still reviewed-not-run: no `docker` or `gcloud` on this machine | Reported as unverified, not as passing |
+| Terraform | Left untouched on the owner's instruction; `deploy/cloudrun-service.yaml` is the reviewed deployment path | `deploy/README.md` documents deploy/verify/rollback |
+| Scheduled drift | `.github/workflows/drift.yml` — Mondays 06:00 UTC, manual dispatch, artifact upload, non-zero exit on `retrain_recommended` | Workflow written; `monitor_drift --fail-on-alert` verified locally |
+| Playwright + ESLint | `web/e2e/` (6 specs incl. LCP budget), `web/eslint.config.mjs`, `npm run lint` + `npm run test:e2e` in CI | `eslint .` clean; `playwright test` 5 passed / 1 skipped, auth-gated run passed |
+| `/score/[ref]` deep link | `GET /predictions/{patient_id}` (audit lookup by hash) + `web/app/score/[ref]` page + permalink on the risk card | Live: scored a patient, fetched the stored record (seq 27, model version, feature snapshot), 404 for an unknown ref |
+| OIDC | `/api/auth/login` (PKCE + discovery) and `/api/auth/callback` (server-side code exchange, httpOnly cookie), with token paste as fallback | Unconfigured route returns 501 with a clear message; **no IdP available, so the redirect/callback round trip is untested** |
+| LCP budget | `web/e2e/performance.spec.ts`, `PRRP_PERF=1` enforces the 2.5 s budget | **268 ms** on a production build |
+| DVC remote | `dvc remote add -d localstore ../.dvcstore` (gitignored) | `dvc push` → 10 files pushed; `dvc status -c` → in sync. Swap for `s3://` or `gs://` in a real deployment |
+
+A real bug was found and fixed on the way: `dataset_fingerprint` raised
+`ValueError` when the data file lived on a different Windows drive than the
+executable's working directory. It now falls back to an absolute path, and a test
+covers that case.

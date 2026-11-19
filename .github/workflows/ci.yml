@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # The browser suite needs a running API and app, so it is dispatched manually
+  # against a deployment rather than launched inside the CI runner.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -32,11 +35,8 @@ jobs:
       - name: Lint
         run: ruff check .
 
-      # Coverage ratchet: src/ is at 58% today. The target is 80%; the gate sits
-      # just under the current number so a regression fails CI, and is raised as
-      # preprocessor, explainability and tuner tests land.
       - name: Tests with coverage gate
-        run: pytest tests/ -q --cov=src --cov-report=term-missing --cov-fail-under=55
+        run: pytest tests/ -q --cov=src --cov-report=term-missing --cov-fail-under=80
 
       - name: Fairness gate
         run: python -m scripts.check_fairness_gate
@@ -63,6 +63,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -71,6 +74,34 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  e2e:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Critical flows against the deployment
+        env:
+          PRRP_WEB_URL: ${{ inputs.web_url || secrets.PRRP_WEB_URL || 'http://127.0.0.1:3000' }}
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            web/test-results/
+            web/playwright-report/
+          if-no-files-found: ignore
 
   images:
     runs-on: ubuntu-latest

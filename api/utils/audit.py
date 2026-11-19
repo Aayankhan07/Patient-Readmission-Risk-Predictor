@@ -261,6 +261,7 @@ def log_prediction_audit(
     actor_role: str = "system",
     features: dict | None = None,
     action: str = "predict",
+    db_path: str | None = None,
 ) -> str:
     """Records a scoring event; returns the entry hash."""
     event = append_event(
@@ -275,6 +276,7 @@ def log_prediction_audit(
             "inference_ms": round(float(inference_ms), 2),
             "features": features or {},
         },
+        db_path=db_path,
     )
     return event["entry_hash"]
 
@@ -349,6 +351,43 @@ def iter_events(
         }
         for row in rows
     ]
+
+
+def find_prediction(patient_id: str, db_path: str | None = None) -> dict | None:
+    """Returns the newest stored scoring event for an opaque prediction id.
+
+    The lookup is by hash: the caller supplies the UUID it was given at scoring
+    time, and only the SHA-256 of that UUID is stored, so the store still holds
+    no identifier that can be traced back to a patient.
+    """
+    init_audit_db(db_path)
+    reference = patient_ref(patient_id)
+    with _connect(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT * FROM audit_events
+            WHERE patient_ref = ? AND action = 'predict'
+            ORDER BY seq DESC LIMIT 1
+            """,
+            (reference,),
+        ).fetchone()
+    if row is None:
+        return None
+
+    payload = json.loads(row["payload"])
+    return {
+        "seq": row["seq"],
+        "patient_ref": reference,
+        "recorded_at": row["recorded_at"],
+        "actor": row["actor"],
+        "actor_role": row["actor_role"],
+        "entry_hash": row["entry_hash"],
+        "risk_score": payload.get("risk_score"),
+        "risk_tier": payload.get("risk_tier"),
+        "model_version": payload.get("model_version"),
+        "inference_ms": payload.get("inference_ms"),
+        "features": payload.get("features") or {},
+    }
 
 
 def verify_chain(db_path: str | None = None) -> dict:

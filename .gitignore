@@ -14,7 +14,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# Root-level packaging dirs only: a bare `lib/` also matched web/lib, which
+# silently kept the entire frontend library out of git.
+/lib/
 lib64/
 parts/
 sdist/
@@ -187,3 +189,10 @@ temp_plots/
 dashboard/*_report.html
 *.html_report
 .trash/
+
+# Local DVC remote (swap for a cloud remote in a real deployment)
+.dvcstore/
+
+# Playwright artifacts
+test-results/
+playwright-report/

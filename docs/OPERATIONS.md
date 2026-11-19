@@ -2,6 +2,14 @@
 
 Everything here is executable from a checkout; there is no hidden console.
 
+## Schedule
+
+`.github/workflows/drift.yml` runs `scripts.monitor_drift --fail-on-alert` every
+Monday at 06:00 UTC (and on demand), uploads the report as a build artefact and
+fails the run when a retrain is recommended. In CI the audit store is empty, so
+the job reports `insufficient_data` and passes: it is a wiring check there, and a
+real check only where `AUDIT_DB_PATH` points at a populated store.
+
 ## Daily / on-demand
 
 ```bash
@@ -10,6 +18,11 @@ python -m scripts.check_fairness_gate      # writes reports/fairness_gate.json, 
 curl -s localhost:8000/health | jq '{status, model_run_id, registry_version}'
 curl -s localhost:8000/audit/verify | jq
 ```
+
+The clinician frontend has its own checks: `cd web && npm run lint && npm run
+typecheck && npm test`, and `npm run test:e2e` (Playwright) against a running
+stack. The score page's LCP budget is 2,500 ms; it measured 268 ms on a
+production build (`PRRP_PERF=1 npm run test:e2e -- performance`).
 
 Scrape `/metrics` for `prrp_http_request_duration_seconds`,
 `prrp_predictions_total`, `prrp_cache_events_total`,

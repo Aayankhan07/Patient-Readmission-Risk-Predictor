@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import {
   asRiskTier,
   formatPercent,
@@ -12,12 +14,15 @@ export function RiskCard({
   inferenceMs,
   threshold,
   calibrated,
+  patientId,
 }: {
   score: number;
   tier: string;
   inferenceMs: number;
   threshold?: number | null;
   calibrated?: boolean;
+  /** Opaque scoring reference; enables the permalink to the stored assessment. */
+  patientId?: string;
 }) {
   const known = asRiskTier(tier);
   const color = known ? TIER_HEX[known] : "#6B6B6E";
@@ -73,6 +78,17 @@ export function RiskCard({
           </div>
         ) : null}
       </dl>
+      {patientId ? (
+        <p className="mt-3 border-t border-rule pt-2 text-[11px] leading-relaxed text-ink-soft">
+          <Link
+            className="underline underline-offset-2"
+            href={`/score/${patientId}`}
+          >
+            Permalink to this assessment
+          </Link>{" "}
+          — the URL carries an opaque reference, never a patient identifier.
+        </p>
+      ) : null}
     </div>
   );
 }
