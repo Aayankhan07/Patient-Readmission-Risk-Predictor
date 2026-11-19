@@ -4,657 +4,1122 @@
  */
 
 export interface paths {
-  "/health": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readiness
+         * @description Ready to serve traffic: model and preprocessor loaded.
+         */
+        get: operations["readiness_health_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Health Check
-     * @description Checks the health of the serving API and whether the model is loaded.
-     */
-    get: operations["health_check_health_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/models": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health Check
+         * @description Checks the health of the serving API and reports model lineage.
+         */
+        get: operations["health_check_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Models
-     * @description Returns details of registered and logged models from MLflow.
-     */
-    get: operations["get_models_models_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/predict": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Models
+         * @description Returns details of registered and logged models from MLflow.
+         */
+        get: operations["get_models_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Predict Readmission
-     * @description Accepts patient information, preprocesses features, runs inference,
-     *     and returns risk score + tier. Starts background calculations for explanations.
-     */
-    post: operations["predict_readmission_predict_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/explain/{patient_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/predict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Predict Readmission
+         * @description Scores one patient and queues the per-patient explanation.
+         */
+        post: operations["predict_readmission_predict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Explain Prediction
-     * @description Retrieves the background-calculated explanations.
-     *     Returns HTTP 202 if pending, 200 with data if complete.
-     */
-    get: operations["explain_prediction_explain__patient_id__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/fairness": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/predict/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Predict Batch
+         * @description Scores a roster in one vectorised pass with per-row error reporting.
+         */
+        post: operations["predict_batch_predict_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Fairness
-     * @description Returns holdout subgroup metrics for the served model.
-     */
-    get: operations["get_fairness_fairness_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
+    "/explain/{patient_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explain Prediction
+         * @description Retrieves the background-calculated explanations.
+         *
+         *     Returns 202 while pending, 200 with the payload when complete, 503 when the
+         *     explanation circuit is open and the score is still valid.
+         */
+        get: operations["explain_prediction_explain__patient_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fairness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Fairness
+         * @description Returns holdout subgroup metrics for the served model.
+         */
+        get: operations["get_fairness_fairness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit Events
+         * @description Returns the newest audit events, newest first.
+         *
+         *     Read-only: there is no endpoint that mutates or deletes audit rows.
+         */
+        get: operations["list_audit_events_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/predictions/{patient_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Stored Prediction
+         * @description Returns a past score by its opaque reference, for deep links.
+         *
+         *     The reference is the UUID minted at scoring time, never a patient
+         *     identifier, and the store only holds its hash.
+         */
+        get: operations["get_stored_prediction_predictions__patient_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verify Audit Chain
+         * @description Recomputes the hash chain and reports the first broken link.
+         */
+        get: operations["verify_audit_chain_audit_verify_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Outcome
+         * @description Records whether a scored encounter was readmitted within 30 days.
+         *
+         *     This is the join that makes calibration monitoring possible: scores are
+         *     stored at prediction time, outcomes arrive later, and the monitoring job
+         *     compares predicted probability with observed rate.
+         */
+        post: operations["submit_outcome_outcomes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /**
-     * ExplainPending
-     * @description Body returned with HTTP 202 while the explanation job is still running.
-     */
-    ExplainPending: {
-      /** Status */
-      status: string;
-      /** Patient Id */
-      patient_id: string;
+    schemas: {
+        /** AuditEvent */
+        AuditEvent: {
+            /** Seq */
+            seq: number;
+            /** Event Id */
+            event_id: string;
+            /** Recorded At */
+            recorded_at: string;
+            /** Actor */
+            actor: string;
+            /** Actor Role */
+            actor_role: string;
+            /** Action */
+            action: string;
+            /** Patient Ref */
+            patient_ref?: string | null;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Prev Hash */
+            prev_hash: string;
+            /** Entry Hash */
+            entry_hash: string;
+        };
+        /** AuditResponse */
+        AuditResponse: {
+            /** Events */
+            events: components["schemas"]["AuditEvent"][];
+            /** Next Before Seq */
+            next_before_seq?: number | null;
+        };
+        /** AuditVerifyResponse */
+        AuditVerifyResponse: {
+            /** Verified */
+            verified: boolean;
+            /** Events */
+            events: number;
+            /** Anchors */
+            anchors: number;
+            /** Head */
+            head?: string | null;
+            /** Broken */
+            broken?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * BatchRequest
+         * @description A roster of patients, capped so one request cannot exhaust the worker.
+         * @example {
+         *       "patients": [
+         *         {
+         *           "A1Cresult": "None",
+         *           "age": "[60-70)",
+         *           "diabetesMed": "Yes",
+         *           "insulin": "No",
+         *           "num_medications": 15,
+         *           "num_procedures": 2,
+         *           "number_diagnoses": 7,
+         *           "time_in_hospital": 4
+         *         }
+         *       ]
+         *     }
+         */
+        BatchRequest: {
+            /**
+             * Patients
+             * @description Patient objects; at most 1000 per request.
+             */
+            patients: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Request Id
+             * @description Caller-supplied correlation id, echoed in the response.
+             */
+            request_id?: string | null;
+        };
+        /** BatchResponse */
+        BatchResponse: {
+            /** Request Id */
+            request_id: string;
+            /** Model Version */
+            model_version: string;
+            /** Threshold */
+            threshold: number;
+            /** Scored */
+            scored: number;
+            /** Failed */
+            failed: number;
+            /** Results */
+            results: components["schemas"]["BatchRowResult"][];
+        };
+        /** BatchRowResult */
+        BatchRowResult: {
+            /** Index */
+            index: number;
+            /** Patient Id */
+            patient_id?: string | null;
+            /** Risk Score */
+            risk_score?: number | null;
+            /** Risk Tier */
+            risk_tier?: string | null;
+            /** Error */
+            error?: string | null;
+        };
+        /**
+         * ExplainPending
+         * @description Body returned with HTTP 202 while the explanation job is still running.
+         */
+        ExplainPending: {
+            /** Status */
+            status: string;
+            /** Patient Id */
+            patient_id: string;
+        };
+        /** ExplainResponse */
+        ExplainResponse: {
+            /** Patient Id */
+            patient_id: string;
+            /** Shap Values */
+            shap_values: {
+                [key: string]: number;
+            };
+            /** Top Risk Factors */
+            top_risk_factors: string[];
+            /** Base Value */
+            base_value: number;
+            /** Lime Html */
+            lime_html: string;
+        };
+        /** FairnessResponse */
+        FairnessResponse: {
+            /** Generated At */
+            generated_at?: string | null;
+            /** Report Path */
+            report_path: string;
+            /** Model */
+            model: string;
+            /** Run Id */
+            run_id?: string | null;
+            /** Git Sha */
+            git_sha?: string | null;
+            /** Dataset Sha256 */
+            dataset_sha256?: string | null;
+            /** Holdout N */
+            holdout_n?: number | null;
+            /** Holdout Prevalence */
+            holdout_prevalence?: number | null;
+            /** Slices */
+            slices: components["schemas"]["SliceSummary"][];
+            /** Caveats */
+            caveats: string[];
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ModelInfo */
+        ModelInfo: {
+            /** Name */
+            name: string;
+            /** Stage */
+            stage: string;
+            /** Pr Auc */
+            pr_auc: number;
+            /** Roc Auc */
+            roc_auc: number;
+            /** F1 */
+            f1: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Is Champion */
+            is_champion: boolean;
+        };
+        /** ModelsResponse */
+        ModelsResponse: {
+            /** Models */
+            models: components["schemas"]["ModelInfo"][];
+        };
+        /** OutcomeRequest */
+        OutcomeRequest: {
+            /**
+             * Prediction Id
+             * @description The patient_id returned by /predict for this encounter.
+             */
+            prediction_id: string;
+            /** Readmitted 30D */
+            readmitted_30d: boolean;
+            /**
+             * Source
+             * @default manual
+             */
+            source: string;
+        };
+        /** OutcomeResponse */
+        OutcomeResponse: {
+            /** Patient Ref */
+            patient_ref: string;
+            /** Recorded */
+            recorded: boolean;
+        };
+        /**
+         * PatientInput
+         * @description Patient demographics, admission details, and lab values.
+         *     All secondary features have defaults matching dataset medians/modes.
+         * @example {
+         *       "A1Cresult": ">8",
+         *       "age": "[60-70)",
+         *       "diabetesMed": "Yes",
+         *       "insulin": "Steady",
+         *       "num_medications": 14,
+         *       "num_procedures": 2,
+         *       "number_diagnoses": 7,
+         *       "time_in_hospital": 5
+         *     }
+         */
+        PatientInput: {
+            /**
+             * Age
+             * @description Age bracket of the patient (e.g. [50-60), [60-70))
+             * @default [60-70)
+             */
+            age: string;
+            /**
+             * Time In Hospital
+             * @description Time spent in hospital in days
+             * @default 3
+             */
+            time_in_hospital: number;
+            /**
+             * Num Procedures
+             * @description Number of non-lab procedures during encounter
+             * @default 1
+             */
+            num_procedures: number;
+            /**
+             * Num Medications
+             * @description Number of distinct medications prescribed
+             * @default 15
+             */
+            num_medications: number;
+            /**
+             * Number Diagnoses
+             * @description Number of diagnoses entered in system
+             * @default 9
+             */
+            number_diagnoses: number;
+            /**
+             * A1Cresult
+             * @description A1C lab result (e.g. None, Normal, >7, >8)
+             * @default None
+             */
+            A1Cresult: string;
+            /**
+             * Insulin
+             * @description Insulin prescription status (e.g. No, Steady, Up, Down)
+             * @default No
+             */
+            insulin: string;
+            /**
+             * Diabetesmed
+             * @description Whether any diabetic medication was prescribed (Yes, No)
+             * @default No
+             */
+            diabetesMed: string;
+            /**
+             * Race
+             * @default Caucasian
+             */
+            race: string;
+            /**
+             * Gender
+             * @default Female
+             */
+            gender: string;
+            /**
+             * Admission Type Id
+             * @default 1
+             */
+            admission_type_id: number;
+            /**
+             * Discharge Disposition Id
+             * @default 1
+             */
+            discharge_disposition_id: number;
+            /**
+             * Admission Source Id
+             * @default 7
+             */
+            admission_source_id: number;
+            /**
+             * Payer Code
+             * @default ?
+             */
+            payer_code: string;
+            /**
+             * Medical Specialty
+             * @default ?
+             */
+            medical_specialty: string;
+            /**
+             * Num Lab Procedures
+             * @default 40
+             */
+            num_lab_procedures: number;
+            /**
+             * Number Outpatient
+             * @default 0
+             */
+            number_outpatient: number;
+            /**
+             * Number Emergency
+             * @default 0
+             */
+            number_emergency: number;
+            /**
+             * Number Inpatient
+             * @default 0
+             */
+            number_inpatient: number;
+            /**
+             * Diag 1
+             * @default 250.xx
+             */
+            diag_1: string;
+            /**
+             * Diag 2
+             * @default 428
+             */
+            diag_2: string;
+            /**
+             * Diag 3
+             * @default 276
+             */
+            diag_3: string;
+            /**
+             * Max Glu Serum
+             * @default None
+             */
+            max_glu_serum: string;
+            /**
+             * Metformin
+             * @default No
+             */
+            metformin: string;
+            /**
+             * Repaglinide
+             * @default No
+             */
+            repaglinide: string;
+            /**
+             * Nateglinide
+             * @default No
+             */
+            nateglinide: string;
+            /**
+             * Chlorpropamide
+             * @default No
+             */
+            chlorpropamide: string;
+            /**
+             * Glimepiride
+             * @default No
+             */
+            glimepiride: string;
+            /**
+             * Acetohexamide
+             * @default No
+             */
+            acetohexamide: string;
+            /**
+             * Glipizide
+             * @default No
+             */
+            glipizide: string;
+            /**
+             * Glyburide
+             * @default No
+             */
+            glyburide: string;
+            /**
+             * Tolbutamide
+             * @default No
+             */
+            tolbutamide: string;
+            /**
+             * Pioglitazone
+             * @default No
+             */
+            pioglitazone: string;
+            /**
+             * Rosiglitazone
+             * @default No
+             */
+            rosiglitazone: string;
+            /**
+             * Acarbose
+             * @default No
+             */
+            acarbose: string;
+            /**
+             * Miglitol
+             * @default No
+             */
+            miglitol: string;
+            /**
+             * Troglitazone
+             * @default No
+             */
+            troglitazone: string;
+            /**
+             * Tolazamide
+             * @default No
+             */
+            tolazamide: string;
+            /**
+             * Examide
+             * @default No
+             */
+            examide: string;
+            /**
+             * Citoglipton
+             * @default No
+             */
+            citoglipton: string;
+            /**
+             * Glyburide-Metformin
+             * @default No
+             */
+            "glyburide-metformin": string;
+            /**
+             * Glipizide-Metformin
+             * @default No
+             */
+            "glipizide-metformin": string;
+            /**
+             * Glimepiride-Pioglitazone
+             * @default No
+             */
+            "glimepiride-pioglitazone": string;
+            /**
+             * Metformin-Rosiglitazone
+             * @default No
+             */
+            "metformin-rosiglitazone": string;
+            /**
+             * Metformin-Pioglitazone
+             * @default No
+             */
+            "metformin-pioglitazone": string;
+            /**
+             * Change
+             * @default No
+             */
+            change: string;
+        };
+        /** PredictionResponse */
+        PredictionResponse: {
+            /** Patient Id */
+            patient_id: string;
+            /** Risk Score */
+            risk_score: number;
+            /** Risk Tier */
+            risk_tier: string;
+            /** Model Version */
+            model_version: string;
+            /** Inference Ms */
+            inference_ms: number;
+            /** Threshold */
+            threshold?: number | null;
+            /**
+             * Calibrated
+             * @default false
+             */
+            calibrated: boolean;
+        };
+        /** SliceSummary */
+        SliceSummary: {
+            /** Slice */
+            slice: string;
+            /** Equal Opportunity Gap */
+            equal_opportunity_gap?: number | null;
+            /** Reliable Groups */
+            reliable_groups: number;
+            /** Total Groups */
+            total_groups: number;
+            /** Groups */
+            groups: components["schemas"]["SubgroupRow"][];
+        };
+        /**
+         * StoredPrediction
+         * @description A past score, addressed by the opaque reference returned at scoring time.
+         */
+        StoredPrediction: {
+            /** Seq */
+            seq: number;
+            /** Patient Ref */
+            patient_ref: string;
+            /** Recorded At */
+            recorded_at: string;
+            /** Actor */
+            actor: string;
+            /** Actor Role */
+            actor_role: string;
+            /** Entry Hash */
+            entry_hash: string;
+            /** Risk Score */
+            risk_score: number;
+            /** Risk Tier */
+            risk_tier: string;
+            /** Model Version */
+            model_version: string;
+            /** Inference Ms */
+            inference_ms?: number | null;
+            /** Features */
+            features?: {
+                [key: string]: unknown;
+            };
+        };
+        /** SubgroupRow */
+        SubgroupRow: {
+            /** Slice */
+            slice: string;
+            /** Group */
+            group: string;
+            /** N */
+            n: number;
+            /** Positives */
+            positives: number;
+            /** Prevalence */
+            prevalence?: number | null;
+            /** Pr Auc */
+            pr_auc?: number | null;
+            /** Pr Auc Low */
+            pr_auc_low?: number | null;
+            /** Pr Auc High */
+            pr_auc_high?: number | null;
+            /** Recall */
+            recall?: number | null;
+            /** Precision */
+            precision?: number | null;
+            /** Specificity */
+            specificity?: number | null;
+            /** Predicted Positive Rate */
+            predicted_positive_rate?: number | null;
+            /** Reliable */
+            reliable: boolean;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
     };
-    /** ExplainResponse */
-    ExplainResponse: {
-      /** Patient Id */
-      patient_id: string;
-      /** Shap Values */
-      shap_values: {
-        [key: string]: number;
-      };
-      /** Top Risk Factors */
-      top_risk_factors: string[];
-      /** Base Value */
-      base_value: number;
-      /** Lime Html */
-      lime_html: string;
-    };
-    /** FairnessResponse */
-    FairnessResponse: {
-      /** Generated At */
-      generated_at?: string | null;
-      /** Report Path */
-      report_path: string;
-      /** Model */
-      model: string;
-      /** Run Id */
-      run_id?: string | null;
-      /** Git Sha */
-      git_sha?: string | null;
-      /** Dataset Sha256 */
-      dataset_sha256?: string | null;
-      /** Holdout N */
-      holdout_n?: number | null;
-      /** Holdout Prevalence */
-      holdout_prevalence?: number | null;
-      /** Slices */
-      slices: components["schemas"]["SliceSummary"][];
-      /** Caveats */
-      caveats: string[];
-    };
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components["schemas"]["ValidationError"][];
-    };
-    /** ModelInfo */
-    ModelInfo: {
-      /** Name */
-      name: string;
-      /** Stage */
-      stage: string;
-      /** Pr Auc */
-      pr_auc: number;
-      /** Roc Auc */
-      roc_auc: number;
-      /** F1 */
-      f1: number;
-      /** Accuracy */
-      accuracy: number;
-      /** Is Champion */
-      is_champion: boolean;
-    };
-    /** ModelsResponse */
-    ModelsResponse: {
-      /** Models */
-      models: components["schemas"]["ModelInfo"][];
-    };
-    /**
-     * PatientInput
-     * @description Patient demographics, admission details, and lab values.
-     *     All secondary features have defaults matching dataset medians/modes.
-     * @example {
-     *       "A1Cresult": ">8",
-     *       "age": "[60-70)",
-     *       "diabetesMed": "Yes",
-     *       "insulin": "Steady",
-     *       "num_medications": 14,
-     *       "num_procedures": 2,
-     *       "number_diagnoses": 7,
-     *       "time_in_hospital": 5
-     *     }
-     */
-    PatientInput: {
-      /**
-       * Age
-       * @description Age bracket of the patient (e.g. [50-60), [60-70))
-       * @default [60-70)
-       */
-      age: string;
-      /**
-       * Time In Hospital
-       * @description Time spent in hospital in days
-       * @default 3
-       */
-      time_in_hospital: number;
-      /**
-       * Num Procedures
-       * @description Number of non-lab procedures during encounter
-       * @default 1
-       */
-      num_procedures: number;
-      /**
-       * Num Medications
-       * @description Number of distinct medications prescribed
-       * @default 15
-       */
-      num_medications: number;
-      /**
-       * Number Diagnoses
-       * @description Number of diagnoses entered in system
-       * @default 9
-       */
-      number_diagnoses: number;
-      /**
-       * A1Cresult
-       * @description A1C lab result (e.g. None, Normal, >7, >8)
-       * @default None
-       */
-      A1Cresult: string;
-      /**
-       * Insulin
-       * @description Insulin prescription status (e.g. No, Steady, Up, Down)
-       * @default No
-       */
-      insulin: string;
-      /**
-       * Diabetesmed
-       * @description Whether any diabetic medication was prescribed (Yes, No)
-       * @default No
-       */
-      diabetesMed: string;
-      /**
-       * Race
-       * @default Caucasian
-       */
-      race: string;
-      /**
-       * Gender
-       * @default Female
-       */
-      gender: string;
-      /**
-       * Admission Type Id
-       * @default 1
-       */
-      admission_type_id: number;
-      /**
-       * Discharge Disposition Id
-       * @default 1
-       */
-      discharge_disposition_id: number;
-      /**
-       * Admission Source Id
-       * @default 7
-       */
-      admission_source_id: number;
-      /**
-       * Payer Code
-       * @default ?
-       */
-      payer_code: string;
-      /**
-       * Medical Specialty
-       * @default ?
-       */
-      medical_specialty: string;
-      /**
-       * Num Lab Procedures
-       * @default 40
-       */
-      num_lab_procedures: number;
-      /**
-       * Number Outpatient
-       * @default 0
-       */
-      number_outpatient: number;
-      /**
-       * Number Emergency
-       * @default 0
-       */
-      number_emergency: number;
-      /**
-       * Number Inpatient
-       * @default 0
-       */
-      number_inpatient: number;
-      /**
-       * Diag 1
-       * @default 250.xx
-       */
-      diag_1: string;
-      /**
-       * Diag 2
-       * @default 428
-       */
-      diag_2: string;
-      /**
-       * Diag 3
-       * @default 276
-       */
-      diag_3: string;
-      /**
-       * Max Glu Serum
-       * @default None
-       */
-      max_glu_serum: string;
-      /**
-       * Metformin
-       * @default No
-       */
-      metformin: string;
-      /**
-       * Repaglinide
-       * @default No
-       */
-      repaglinide: string;
-      /**
-       * Nateglinide
-       * @default No
-       */
-      nateglinide: string;
-      /**
-       * Chlorpropamide
-       * @default No
-       */
-      chlorpropamide: string;
-      /**
-       * Glimepiride
-       * @default No
-       */
-      glimepiride: string;
-      /**
-       * Acetohexamide
-       * @default No
-       */
-      acetohexamide: string;
-      /**
-       * Glipizide
-       * @default No
-       */
-      glipizide: string;
-      /**
-       * Glyburide
-       * @default No
-       */
-      glyburide: string;
-      /**
-       * Tolbutamide
-       * @default No
-       */
-      tolbutamide: string;
-      /**
-       * Pioglitazone
-       * @default No
-       */
-      pioglitazone: string;
-      /**
-       * Rosiglitazone
-       * @default No
-       */
-      rosiglitazone: string;
-      /**
-       * Acarbose
-       * @default No
-       */
-      acarbose: string;
-      /**
-       * Miglitol
-       * @default No
-       */
-      miglitol: string;
-      /**
-       * Troglitazone
-       * @default No
-       */
-      troglitazone: string;
-      /**
-       * Tolazamide
-       * @default No
-       */
-      tolazamide: string;
-      /**
-       * Examide
-       * @default No
-       */
-      examide: string;
-      /**
-       * Citoglipton
-       * @default No
-       */
-      citoglipton: string;
-      /**
-       * Glyburide-Metformin
-       * @default No
-       */
-      "glyburide-metformin": string;
-      /**
-       * Glipizide-Metformin
-       * @default No
-       */
-      "glipizide-metformin": string;
-      /**
-       * Glimepiride-Pioglitazone
-       * @default No
-       */
-      "glimepiride-pioglitazone": string;
-      /**
-       * Metformin-Rosiglitazone
-       * @default No
-       */
-      "metformin-rosiglitazone": string;
-      /**
-       * Metformin-Pioglitazone
-       * @default No
-       */
-      "metformin-pioglitazone": string;
-      /**
-       * Change
-       * @default No
-       */
-      change: string;
-    };
-    /** PredictionResponse */
-    PredictionResponse: {
-      /** Patient Id */
-      patient_id: string;
-      /** Risk Score */
-      risk_score: number;
-      /** Risk Tier */
-      risk_tier: string;
-      /** Model Version */
-      model_version: string;
-      /** Inference Ms */
-      inference_ms: number;
-      /** Threshold */
-      threshold?: number | null;
-      /**
-       * Calibrated
-       * @default false
-       */
-      calibrated: boolean;
-    };
-    /** SliceSummary */
-    SliceSummary: {
-      /** Slice */
-      slice: string;
-      /** Equal Opportunity Gap */
-      equal_opportunity_gap?: number | null;
-      /** Reliable Groups */
-      reliable_groups: number;
-      /** Total Groups */
-      total_groups: number;
-      /** Groups */
-      groups: components["schemas"]["SubgroupRow"][];
-    };
-    /** SubgroupRow */
-    SubgroupRow: {
-      /** Slice */
-      slice: string;
-      /** Group */
-      group: string;
-      /** N */
-      n: number;
-      /** Positives */
-      positives: number;
-      /** Prevalence */
-      prevalence?: number | null;
-      /** Pr Auc */
-      pr_auc?: number | null;
-      /** Pr Auc Low */
-      pr_auc_low?: number | null;
-      /** Pr Auc High */
-      pr_auc_high?: number | null;
-      /** Recall */
-      recall?: number | null;
-      /** Precision */
-      precision?: number | null;
-      /** Specificity */
-      specificity?: number | null;
-      /** Predicted Positive Rate */
-      predicted_positive_rate?: number | null;
-      /** Reliable */
-      reliable: boolean;
-    };
-    /** ValidationError */
-    ValidationError: {
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-      /** Input */
-      input?: unknown;
-      /** Context */
-      ctx?: Record<string, never>;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  health_check_health_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    readiness_health_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    health_check_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": unknown;
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
         };
-      };
     };
-  };
-  get_models_models_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    get_models_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsResponse"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    predict_readmission_predict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ModelsResponse"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientInput"];
+            };
         };
-      };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-  };
-  predict_readmission_predict_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    predict_batch_predict_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["PatientInput"];
-      };
+    explain_prediction_explain__patient_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainResponse"];
+                };
+            };
+            /** @description Explanation is still being computed. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainPending"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Explanation circuit is open; retry after the cooldown. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
     };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    get_fairness_fairness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["PredictionResponse"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairnessResponse"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  explain_prediction_explain__patient_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        patient_id: string;
-      };
-      cookie?: never;
+    list_audit_events_audit_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                before_seq?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    get_stored_prediction_predictions__patient_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ExplainResponse"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredPrediction"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Explanation is still being computed. */
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ExplainPending"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  get_fairness_fairness_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    verify_audit_chain_audit_verify_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["FairnessResponse"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditVerifyResponse"];
+                };
+            };
         };
-      };
     };
-  };
+    submit_outcome_outcomes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutcomeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutcomeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
 }
