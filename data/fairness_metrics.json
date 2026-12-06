@@ -3,55 +3,73 @@
         {
             "name": "Caucasian",
             "sample_size": 12,
-            "accuracy": 1.0,
+            "accuracy": 0.1667,
             "roc_auc": 0.5,
-            "selection_rate": 0.0
+            "selection_rate": 0.8333,
+            "metric_reliability": "low",
+            "warning": "Small sample (n=12); metrics are statistically unstable and not suitable for audit conclusions. Single-class subgroup; ROC-AUC set to neutral 0.5."
         },
         {
             "name": "Asian",
             "sample_size": 0,
             "accuracy": 0.0,
             "roc_auc": 0.0,
-            "selection_rate": 0.0
+            "selection_rate": 0.0,
+            "metric_reliability": "not_computable",
+            "warning": "No samples in this subgroup."
         },
         {
             "name": "Other",
             "sample_size": 0,
             "accuracy": 0.0,
             "roc_auc": 0.0,
-            "selection_rate": 0.0
+            "selection_rate": 0.0,
+            "metric_reliability": "not_computable",
+            "warning": "No samples in this subgroup."
         },
         {
             "name": "African American / Baseline",
             "sample_size": 3,
             "accuracy": 0.3333,
-            "roc_auc": 0.5,
-            "selection_rate": 0.3333
+            "roc_auc": 0.0,
+            "selection_rate": 1.0,
+            "metric_reliability": "low",
+            "warning": "Small sample (n=3); metrics are statistically unstable and not suitable for audit conclusions."
         }
     ],
     "gender": [
         {
             "name": "Male",
             "sample_size": 8,
-            "accuracy": 0.75,
-            "roc_auc": 0.7143,
-            "selection_rate": 0.125
+            "accuracy": 0.375,
+            "roc_auc": 0.2857,
+            "selection_rate": 0.75,
+            "metric_reliability": "low",
+            "warning": "Small sample (n=8); metrics are statistically unstable and not suitable for audit conclusions."
         },
         {
             "name": "Female",
             "sample_size": 7,
-            "accuracy": 1.0,
+            "accuracy": 0.0,
             "roc_auc": 0.5,
-            "selection_rate": 0.0
+            "selection_rate": 1.0,
+            "metric_reliability": "low",
+            "warning": "Small sample (n=7); metrics are statistically unstable and not suitable for audit conclusions. Single-class subgroup; ROC-AUC set to neutral 0.5."
         }
     ],
     "demographic_parity_ratio_race": {
         "Caucasian": 0.0,
         "Asian": 0.0,
         "Other": 0.0,
-        "African American / Baseline": 6.666
+        "African American / Baseline": 0.0
     },
     "demographic_parity_ratio_gender": {
-        "Female_vs_Male": 0.4
+        "Female_vs_Male": 0.0
+    },
+    "_meta": {
+        "total_test_samples": 15,
+        "min_sample_for_reliable_metrics": 30,
+        "generated_by": "scripts/analyze_fairness.py",
+        "caveat": "Fairness metrics computed on the available test partition. Subgroups with sample_size below the reliability threshold have metric_reliability='low' and their accuracy/roc_auc/selection_rate should NOT be used as audit evidence. Demographic parity ratios are only meaningful when both comparison groups meet the threshold."
     }
 }

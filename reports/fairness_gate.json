@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-11-19T21:51:10.111773+00:00",
+  "evaluated_at": "2026-11-19T22:23:40.076879+00:00",
   "report_path": "reports/eval_fef8c177d5274294a1a0979865ad8315.json",
   "model": "logistic_regression",
   "passed": true,

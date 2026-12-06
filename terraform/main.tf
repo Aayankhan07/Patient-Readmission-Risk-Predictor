@@ -54,13 +54,21 @@ resource "google_cloud_run_v2_service" "api_service" {
         container_port = 8000
       }
       env {
+        # TODO: this must point at a reachable MLflow server, not localhost.
+        # Options: a managed MLflow service, or the Cloud Run API service itself
+        # if it also serves MLflow tracking. Currently this value is unreachable
+        # in a deployed Cloud Run container.
         name  = "MLFLOW_TRACKING_URI"
-        value = "http://localhost:5000" # Update to remote MLflow URL in production
+        value = "http://mlflow:5000" # replace with real remote MLflow URL before deploying
       }
       env {
         name  = "ALLOWED_ORIGINS"
-        value = "*" # Restrict this to dashboard URL in production
+        value = "*" # TODO: restrict to the deployed dashboard URL in production
       }
+      # TODO: this service currently has no Redis dependency declared in the
+      # Terraform config, but the API's ModelState still references REDIS_HOST.
+      # If Redis caching is required, provision Cloud Memorystore/redis and set
+      # REDIS_HOST here. Otherwise disable Redis in the API config.
       resources {
         limits = {
           cpu    = "2"
@@ -98,6 +106,9 @@ resource "google_cloud_run_v2_service" "dashboard_service" {
 }
 
 # 5. Allow Public Access to Dashboard Service
+# TODO: public invoker is fine for a demo dashboard, but a clinical tool should
+# authenticate users before showing predictions. Add Sign-in/Session checks
+# before exposing this publicly.
 resource "google_cloud_run_v2_service_iam_member" "public_dashboard" {
   name     = google_cloud_run_v2_service.dashboard_service.name
   location = google_cloud_run_v2_service.dashboard_service.location
@@ -105,13 +116,31 @@ resource "google_cloud_run_v2_service_iam_member" "public_dashboard" {
   member   = "allUsers"
 }
 
-# 6. Allow Public Access to API Service (Required if browser makes direct AJAX calls)
+# 6. Allow Public Access to API Service
+# TODO: this makes the prediction API publicly reachable with no auth. For any
+# real use, authenticate requests (e.g. via the dashboard session) and restrict
+# this to the dashboard service account / identity, not allUsers.
 resource "google_cloud_run_v2_service_iam_member" "public_api" {
   name     = google_cloud_run_v2_service.api_service.name
   location = google_cloud_run_v2_service.api_service.location
   role     = "roles/run.invoker"
   member   = "allUsers"
 }
+
+# TODO / known gaps in this configuration:
+#  - No Redis provisioned (API references REDIS_HOST; caching will fall back
+#    to in-memory if Redis is absent).
+#  - No cross-service secrets management (MLFLOW_TRACKING_URI, model registry
+#    credentials, audit DB path) — these should be set via Terraform
+#    google_cloud_run_v2_service template env or Secret Manager, not committed
+#    values.
+#  - No domain / HTTPS custom domain mapping (services are reachable at the
+#    default *.run.app URLs only).
+#  - No GPU or specialized hardware requested (not needed for inference on this
+#    model, but worth re-evaluating if a larger model is deployed).
+#  - This Terraform is a partial GCP Cloud Run sketch; it is not a complete
+#    production infrastructure definition. The local docker-compose.yml is the
+#    primary local development orchestrator.
 
 output "api_uri" {
   value       = google_cloud_run_v2_service.api_service.uri
